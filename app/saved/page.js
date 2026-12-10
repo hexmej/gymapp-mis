@@ -10,12 +10,14 @@ import { GROUP_ORDER, muscleGroupOf } from "../../lib/groups";
 import { supabaseConfigured } from "../../lib/supabase";
 import { useAuth } from "../../lib/useAuth";
 import { deleteSwap, listSwaps } from "../../lib/swaps";
+import SwapFeedback, { FeedbackBadge } from "../components/SwapFeedback";
+import { useFeedback } from "../../lib/useFeedback";
 
 const EXERCISE = Object.fromEntries(EXERCISES.map((e) => [e.id, e]));
 const ISSUE_LABEL = Object.fromEntries(ISSUES.map((i) => [i.id, i.label]));
 const RATING = Object.fromEntries(RATINGS.map((r) => [r.key, r]));
 
-function SwapCard({ swap, onDelete, deleting }) {
+function SwapCard({ swap, onDelete, deleting, feedback }) {
   const original = EXERCISE[swap.original_id];
   const alternative = EXERCISE[swap.alternative_id];
   const rating = RATING[swap.rating] ?? RATINGS[3];
@@ -35,6 +37,7 @@ function SwapCard({ swap, onDelete, deleting }) {
         </p>
       )}
       <p className="saved-issues">For: {swap.issue_ids.map((id) => ISSUE_LABEL[id] ?? id).join(", ")}</p>
+      <FeedbackBadge summary={feedback.summary} issueIds={swap.issue_ids} />
       <div className="saved-foot">
         <div className="meters">
           <StressMeter score={swap.stress} rating={rating} />
@@ -59,6 +62,7 @@ function SwapCard({ swap, onDelete, deleting }) {
           {deleting ? "Deleting…" : "Delete"}
         </button>
       </div>
+      <SwapFeedback name={alternative?.name ?? swap.alternative_id} {...feedback} />
     </li>
   );
 }
@@ -69,6 +73,13 @@ export default function SavedPage() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [deletingId, setDeletingId] = useState(null);
+  const fb = useFeedback(user, (value) =>
+    value === 1
+      ? "Thanks! It'll rank higher in your searches for this."
+      : value === -1
+        ? "Got it. It'll rank lower in your searches for this."
+        : "Rating removed."
+  );
 
   useEffect(() => {
     const flag = new URLSearchParams(window.location.search).get("saved");
@@ -147,7 +158,20 @@ export default function SavedPage() {
               <h3 className="drill-group-title">{g.name}</h3>
               <ul className="cards">
                 {g.items.map((swap) => (
-                  <SwapCard key={swap.id} swap={swap} onDelete={handleDelete} deleting={deletingId === swap.id} />
+                  <SwapCard
+                    key={swap.id}
+                    swap={swap}
+                    onDelete={handleDelete}
+                    deleting={deletingId === swap.id}
+                    feedback={{
+                      user,
+                      ready,
+                      summary: fb.summaryFor(swap.alternative_id, swap.issue_ids),
+                      busy: !!fb.busy[swap.alternative_id],
+                      note: fb.notes[swap.alternative_id],
+                      onRate: (value) => fb.rate(swap.alternative_id, swap.issue_ids, value),
+                    }}
+                  />
                 ))}
               </ul>
             </section>

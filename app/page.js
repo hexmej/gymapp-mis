@@ -15,6 +15,9 @@ import { readLocalGym, writeLocalGym, saveGymToProfile, syncGymOnLogin } from ".
 import { saveSwap, savedAlternativeIds, setPendingSave } from "../lib/swaps";
 import { addLimitations, getLimitations } from "../lib/limitations";
 import Link from "next/link";
+import SwapFeedback, { FeedbackBadge } from "./components/SwapFeedback";
+import { useFeedback } from "../lib/useFeedback";
+import { summarize } from "../lib/feedback";
 
 const GEAR_LABEL = Object.fromEntries(GEAR.map((g) => [g.id, g.label]));
 const gearNames = (ids) => ids.map((id) => GEAR_LABEL[id]).join(", ");
@@ -70,7 +73,7 @@ function Meters({ item, showIssueNames }) {
 }
 
 // Compact card for the "Your lift" vs "Best swap" comparison.
-function CompareCard({ item, eyebrow, showIssueNames, saveState, onSave }) {
+function CompareCard({ item, eyebrow, showIssueNames, saveState, onSave, feedback }) {
   return (
     <div className={`compare-card rate-${item.worstRating.key}`}>
       <span className="eyebrow">{eyebrow}</span>
@@ -78,14 +81,16 @@ function CompareCard({ item, eyebrow, showIssueNames, saveState, onSave }) {
       <p className="meta">
         {muscleNames(item.exercise)} · {item.exercise.equipment}
       </p>
+      {feedback && <FeedbackBadge summary={feedback.summary} issueIds={feedback.issueIds} />}
       <NeedsTag missing={item.missing} prefix="You don't have" />
       <Meters item={item} showIssueNames={showIssueNames} />
+      {feedback && <SwapFeedback name={item.exercise.name} {...feedback} />}
       {onSave && <SaveButton state={saveState} onSave={onSave} name={item.exercise.name} />}
     </div>
   );
 }
 
-function ExerciseCard({ item, rank, showIssueNames, delay = 0, saveState, onSave }) {
+function ExerciseCard({ item, rank, showIssueNames, delay = 0, saveState, onSave, feedback }) {
   const { exercise } = item;
   return (
     <li
@@ -100,8 +105,10 @@ function ExerciseCard({ item, rank, showIssueNames, delay = 0, saveState, onSave
       <p className="meta">
         {muscleNames(exercise)} · {exercise.equipment} · <span className="meta-match">{item.match} match</span>
       </p>
+      <FeedbackBadge summary={feedback.summary} issueIds={feedback.issueIds} />
       <NeedsTag missing={item.missing} />
       <Meters item={item} showIssueNames={showIssueNames} />
+      <SwapFeedback name={exercise.name} {...feedback} />
     </li>
   );
 }
@@ -119,11 +126,26 @@ export default function Home() {
   const formRef = useRef(null);
 
   const router = useRouter();
-  const { user } = useAuth();
+  const { user, ready } = useAuth();
   const [saveStates, setSaveStates] = useState({}); // alternative id -> save state
   const [profileLimits, setProfileLimits] = useState(null); // saved limitation ids, when logged in
   const [limitsNote, setLimitsNote] = useState("");
   const issuesTouched = useRef(false);
+
+  // Swap feedback (thumbs up / down). Ranking uses a snapshot taken when the
+  // feedback loads or a search runs, so cards don't jump around while rating.
+  const fb = useFeedback(user, (value) =>
+    value === 1
+      ? "Thanks! It'll move higher in your next search for this."
+      : value === -1
+        ? "Got it. It'll move lower next time, but won't be hidden."
+        : "Rating removed."
+  );
+  const [rankFeedback, setRankFeedback] = useState({});
+  useEffect(() => {
+    setRankFeedback(fb.loaded ? fb.feedback : {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fb.loaded]);
 
   // Logged in: load saved limitations and pre-select them (unless the user already picked issues).
   useEffect(() => {
@@ -195,8 +217,13 @@ export default function Home() {
 
   // Results update live if the equipment setting changes after searching.
   const results = useMemo(
-    () => (query ? getRecommendations(query.exerciseId, query.issueIds, gear) : null),
-    [query, gear]
+    () =>
+      query
+        ? getRecommendations(query.exerciseId, query.issueIds, gear, 5, (id) =>
+            summarize(rankFeedback, id, query.issueIds).net
+          )
+        : null,
+    [query, gear, rankFeedback]
   );
 
   useEffect(() => setShowAll(false), [query, gear]);
@@ -267,6 +294,7 @@ export default function Home() {
       return;
     }
     setQuery({ exerciseId, issueIds });
+    setRankFeedback(fb.feedback); // new search: apply the latest ratings
     setRunId((n) => n + 1);
     setFormCollapsed(true);
     setGymCollapsed(true);
@@ -279,6 +307,15 @@ export default function Home() {
   const list = results ? (showAll ? results.withAll : results.alternatives) : [];
   const others = best ? list.filter((a) => a.exercise.id !== best.exercise.id) : list;
   const firstRank = best ? 2 : 1;
+  const feedbackFor = (alt) => ({
+    user,
+    ready,
+    issueIds: query.issueIds,
+    summary: fb.summaryFor(alt.exercise.id, query.issueIds),
+    busy: !!fb.busy[alt.exercise.id],
+    note: fb.notes[alt.exercise.id],
+    onRate: (value) => fb.rate(alt.exercise.id, query.issueIds, value),
+  });
 
   return (
     <>
@@ -428,6 +465,7 @@ export default function Home() {
                   showIssueNames={multi}
                   saveState={saveStates[best.exercise.id]}
                   onSave={() => handleSave(best)}
+                  feedback={feedbackFor(best)}
                 />
               ) : (
                 <div className="compare-card compare-empty">
@@ -451,6 +489,7 @@ export default function Home() {
                     delay={i}
                     saveState={saveStates[alt.exercise.id]}
                     onSave={() => handleSave(alt)}
+                    feedback={feedbackFor(alt)}
                   />
                 ))}
               </ol>
