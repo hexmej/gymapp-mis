@@ -181,6 +181,7 @@ export default function Home() {
   const [customGear, setCustomGear] = useState(GYM_PRESETS.find((p) => p.id === "home").gear);
   const [gymCollapsed, setGymCollapsed] = useState(false);
   const [gymChosen, setGymChosen] = useState(false); // has the user actually picked one?
+  const gymEdited = useRef(false); // changed by the user on this page (not just loaded)
 
   function applyGym(setting) {
     setGymPreset(setting.preset);
@@ -194,22 +195,25 @@ export default function Home() {
     if (saved) applyGym(saved);
   }, []);
 
-  // Logged in on this device but never picked here: use the profile's setting.
+  // Logged in: use the account's saved setting (unless they've already changed it here).
   useEffect(() => {
-    if (!user || readLocalGym()) return;
-    syncGymOnLogin(user.id).then(() => {
-      const fromProfile = readLocalGym();
-      if (fromProfile) applyGym(fromProfile);
+    if (!user) return;
+    syncGymOnLogin(user.id).then((setting) => {
+      if (setting && !gymEdited.current) applyGym(setting);
     });
   }, [user]);
 
-  // Only store a setting once the user has actually chosen one.
+  // Store a setting once one is chosen. Runs only when the equipment changes,
+  // not when someone logs in or out (logging out clears it). The account is only
+  // updated when the user changes it here, never just because a page loaded.
+  const userRef = useRef(user);
+  userRef.current = user;
   useEffect(() => {
     if (!gymChosen) return;
     const setting = { preset: gymPreset, custom: customGear };
     writeLocalGym(setting);
-    if (user) saveGymToProfile(user.id, setting);
-  }, [gymPreset, customGear, gymChosen, user]);
+    if (userRef.current && gymEdited.current) saveGymToProfile(userRef.current.id, setting);
+  }, [gymPreset, customGear, gymChosen]);
 
   const preset = GYM_PRESETS.find((p) => p.id === gymPreset);
   const gear = preset.gear ?? customGear;
@@ -261,12 +265,14 @@ export default function Home() {
   }
 
   function pickPreset(id) {
+    gymEdited.current = true;
     setGymPreset(id);
     setGymChosen(true);
     if (id !== "custom") setGymCollapsed(true);
   }
 
   function toggleGear(id) {
+    gymEdited.current = true;
     setGymChosen(true);
     setCustomGear((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
   }
@@ -299,7 +305,8 @@ export default function Home() {
     setRunId((n) => n + 1);
     setFormCollapsed(true);
     setGymCollapsed(true);
-    setGymChosen(true); // searching with the default counts as choosing it
+    if (!gymChosen) gymEdited.current = true; // searching with the default counts as choosing it
+    setGymChosen(true);
     setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
   }
 

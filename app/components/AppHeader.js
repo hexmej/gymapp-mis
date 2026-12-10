@@ -2,14 +2,15 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { supabase } from "../../lib/supabase";
+import { clearLocalGym } from "../../lib/gymSettings";
+import { takePendingSave } from "../../lib/swaps";
 import { useAuth } from "../../lib/useAuth";
 import ThemeToggle from "./ThemeToggle";
 
 export default function AppHeader() {
   const pathname = usePathname();
-  const router = useRouter();
   const { user, ready } = useAuth();
   const navRef = useRef(null);
   const [hasMore, setHasMore] = useState(false);
@@ -31,8 +32,13 @@ export default function AppHeader() {
   }, [pathname, user, ready]);
 
   async function logOut() {
+    // Leave nothing behind for the next person on this browser: their equipment
+    // setting, a swap waiting to be saved, or anything still shown on the page.
+    clearLocalGym();
+    takePendingSave();
     await supabase?.auth.signOut();
-    router.push("/");
+    clearLocalGym(); // again, in case the page saved it while signing out
+    window.location.assign("/");
   }
 
   const link = (href, label) => (
