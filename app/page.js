@@ -295,6 +295,7 @@ export default function Home() {
     }
     setQuery({ exerciseId, issueIds });
     setRankFeedback(fb.feedback); // new search: apply the latest ratings
+    fb.clearNotes(); // and clear "It'll move higher next time" from the last search
     setRunId((n) => n + 1);
     setFormCollapsed(true);
     setGymCollapsed(true);

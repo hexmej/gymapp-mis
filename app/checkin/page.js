@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import AppHeader from "../components/AppHeader";
 import { ISSUES } from "../../data/exercises";
 import { supabaseConfigured } from "../../lib/supabase";
@@ -65,11 +65,16 @@ export default function CheckinPage() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const today = localToday();
+  // Bumped on every slider/note change and every save. A load that started
+  // before one of those must not overwrite what's on screen.
+  const localChanges = useRef(0);
 
   useEffect(() => {
     if (!user) return;
+    const startedAt = localChanges.current;
     Promise.all([getLimitations(), checkinsOn(today)])
       .then(([rows, todays]) => {
+        if (localChanges.current !== startedAt) return; // user changed or saved since: keep their values
         const ids = rows.map((r) => r.issue_id);
         const byIssue = Object.fromEntries(todays.map((c) => [c.issue_id, c]));
         setLimits(ids);
@@ -82,6 +87,7 @@ export default function CheckinPage() {
   }, [user, today]);
 
   function update(issueId, change) {
+    localChanges.current += 1;
     setMessage("");
     setEntries((e) => ({ ...e, [issueId]: { ...e[issueId], ...change } }));
   }
@@ -90,12 +96,13 @@ export default function CheckinPage() {
     e.preventDefault();
     setSaving(true);
     setError("");
+    localChanges.current += 1;
+    const saved = limits.map((id) => ({ issueId: id, ...entries[id] }));
     try {
-      await saveCheckins(
-        user.id,
-        today,
-        limits.map((id) => ({ issueId: id, ...entries[id] }))
-      );
+      await saveCheckins(user.id, today, saved);
+      // Keep showing exactly what was saved (notes trimmed, as stored).
+      setEntries(Object.fromEntries(saved.map((e) => [e.issueId, { score: e.score, note: e.note?.trim() ?? "" }])));
+      localChanges.current += 1;
       setMessage(updating ? "Today's check-in updated." : "Check-in saved for today.");
       setUpdating(true);
     } catch {
