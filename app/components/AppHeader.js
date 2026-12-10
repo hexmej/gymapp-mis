@@ -44,7 +44,8 @@ export default function AppHeader() {
       <nav className="appnav" aria-label="Main">
         <div className="appnav-inner">
           {link("/", "Search")}
-          {link("/saved", "Saved swaps")}
+          {link("/saved", "Saved")}
+          {user && link("/profile", "Profile")}
           <span className="appnav-spacer" />
           {ready &&
             (user ? (

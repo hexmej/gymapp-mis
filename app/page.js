@@ -13,6 +13,8 @@ import GymSelector from "./components/GymSelector";
 import { useAuth } from "../lib/useAuth";
 import { readLocalGym, writeLocalGym, saveGymToProfile, syncGymOnLogin } from "../lib/gymSettings";
 import { saveSwap, savedAlternativeIds, setPendingSave } from "../lib/swaps";
+import { addLimitations, getLimitations } from "../lib/limitations";
+import Link from "next/link";
 
 const GEAR_LABEL = Object.fromEntries(GEAR.map((g) => [g.id, g.label]));
 const gearNames = (ids) => ids.map((id) => GEAR_LABEL[id]).join(", ");
@@ -119,6 +121,37 @@ export default function Home() {
   const router = useRouter();
   const { user } = useAuth();
   const [saveStates, setSaveStates] = useState({}); // alternative id -> save state
+  const [profileLimits, setProfileLimits] = useState(null); // saved limitation ids, when logged in
+  const [limitsNote, setLimitsNote] = useState("");
+  const issuesTouched = useRef(false);
+
+  // Logged in: load saved limitations and pre-select them (unless the user already picked issues).
+  useEffect(() => {
+    if (!user) {
+      setProfileLimits(null);
+      return;
+    }
+    getLimitations()
+      .then((rows) => {
+        const ids = rows.map((r) => r.issue_id);
+        setProfileLimits(ids);
+        if (ids.length && !issuesTouched.current) {
+          setIssueIds(ids);
+          setLimitsNote("Selected from your profile.");
+        }
+      })
+      .catch(() => setProfileLimits(null));
+  }, [user]);
+
+  async function saveIssuesToProfile(ids) {
+    try {
+      await addLimitations(user.id, ids);
+      setProfileLimits((prev) => [...new Set([...(prev ?? []), ...ids])]);
+      setLimitsNote("Saved to your profile.");
+    } catch {
+      setLimitsNote("Couldn't save to your profile. Please try again.");
+    }
+  }
 
   // Equipment setting, remembered in localStorage (no account needed) and
   // copied to the user's profile when logged in.
@@ -212,6 +245,8 @@ export default function Home() {
   }
 
   function toggleIssue(id) {
+    issuesTouched.current = true;
+    setLimitsNote("");
     setIssueIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
   }
 
@@ -325,6 +360,21 @@ export default function Home() {
                     );
                   })}
                 </div>
+                {user && profileLimits && (() => {
+                  const unsaved = issueIds.filter((id) => !profileLimits.includes(id));
+                  return (
+                    <p className="profile-hint">
+                      {limitsNote && <span>{limitsNote} </span>}
+                      {unsaved.length > 0 ? (
+                        <button type="button" className="link-button" onClick={() => saveIssuesToProfile(unsaved)}>
+                          Save {unsaved.length === 1 ? ISSUES.find((i) => i.id === unsaved[0]).label.toLowerCase() : `${unsaved.length} issues`} to my profile
+                        </button>
+                      ) : (
+                        profileLimits.length > 0 && <Link href="/profile">Manage on Profile</Link>
+                      )}
+                    </p>
+                  );
+                })()}
                 <button
                   type="button"
                   className="link-button bodymap-toggle"
