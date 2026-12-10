@@ -1,7 +1,31 @@
 // Local exercise database.
 // stress: 0 (no stress) to 5 (very high stress) for each joint/area.
 // primary = main target muscles, secondary = assisting muscles.
-// equipment = Barbell, Dumbbell, Machine (incl. cable), Band or Bodyweight.
+// equipment = display tag: Barbell, Dumbbell, Kettlebell, Machine (incl. cable), Band or Bodyweight.
+// requires = ALL gear needed to do the exercise (ids from GEAR below).
+
+// Gear a user can have. "Cable machine" also covers selectorized upper-body machines.
+export const GEAR = [
+  { id: "barbell", label: "Barbell" },
+  { id: "rack", label: "Squat rack" },
+  { id: "bench", label: "Bench" },
+  { id: "dumbbells", label: "Dumbbells" },
+  { id: "kettlebells", label: "Kettlebells" },
+  { id: "cable", label: "Cable machine" },
+  { id: "legMachines", label: "Leg machines" },
+  { id: "beltSquat", label: "Belt squat" },
+  { id: "pullupBar", label: "Pull-up bar" },
+  { id: "bands", label: "Bands" },
+  { id: "bodyweight", label: "Bodyweight" },
+];
+
+// "Where are you training?" presets. Custom uses the user's own checkboxes.
+export const GYM_PRESETS = [
+  { id: "full", label: "Full gym", note: "All equipment", gear: GEAR.map((g) => g.id) },
+  { id: "home", label: "Home gym", note: "Dumbbells, bench, bands & more", gear: ["dumbbells", "bench", "pullupBar", "bands", "kettlebells", "bodyweight"] },
+  { id: "bodyweight", label: "Bodyweight only", note: "No equipment", gear: ["bodyweight"] },
+  { id: "custom", label: "Custom", note: "Pick your gear", gear: null },
+];
 
 export const MUSCLES = {
   quads: "Quads",
@@ -24,61 +48,90 @@ export const MUSCLES = {
 
 export const EXERCISES = [
   // ---------- Squat / single-leg ----------
-  { id: "back-squat", name: "Barbell Back Squat", equipment: "Barbell", category: "Legs – Squat", primary: ["quads", "glutes"], secondary: ["adductors", "lowerBack", "core"], stress: { lowerBack: 4, knees: 4, hips: 3, shoulders: 3, elbows: 1, wrists: 2 } },
-  { id: "front-squat", name: "Barbell Front Squat", equipment: "Barbell", category: "Legs – Squat", primary: ["quads", "glutes"], secondary: ["core", "upperBack"], stress: { lowerBack: 3, knees: 4, hips: 3, shoulders: 2, elbows: 2, wrists: 4 } },
-  { id: "safety-bar-squat", name: "Safety Bar Squat", equipment: "Barbell", category: "Legs – Squat", primary: ["quads", "glutes"], secondary: ["upperBack", "core"], stress: { lowerBack: 3, knees: 3, hips: 3, shoulders: 1, elbows: 0, wrists: 0 } },
-  { id: "goblet-squat", name: "Goblet Squat", equipment: "Dumbbell", category: "Legs – Squat", primary: ["quads", "glutes"], secondary: ["core", "adductors"], stress: { lowerBack: 2, knees: 3, hips: 2, shoulders: 1, elbows: 1, wrists: 1 } },
-  { id: "belt-squat", name: "Belt Squat", equipment: "Machine", category: "Legs – Squat", primary: ["quads", "glutes"], secondary: ["adductors"], stress: { lowerBack: 0, knees: 3, hips: 2, shoulders: 0, elbows: 0, wrists: 0 } },
-  { id: "leg-press", name: "Leg Press", equipment: "Machine", category: "Legs – Squat", primary: ["quads", "glutes"], secondary: ["adductors", "hamstrings"], stress: { lowerBack: 2, knees: 3, hips: 2, shoulders: 0, elbows: 0, wrists: 0 } },
-  { id: "spanish-squat", name: "Spanish Squat (band)", equipment: "Band", category: "Legs – Squat", primary: ["quads"], secondary: ["glutes"], stress: { lowerBack: 0, knees: 1, hips: 1, shoulders: 0, elbows: 0, wrists: 0 } },
-  { id: "leg-extension", name: "Leg Extension", equipment: "Machine", category: "Legs – Squat", primary: ["quads"], secondary: [], stress: { lowerBack: 0, knees: 4, hips: 0, shoulders: 0, elbows: 0, wrists: 0 } },
-  { id: "bulgarian-split-squat", name: "Bulgarian Split Squat", equipment: "Dumbbell", category: "Legs – Single-leg", primary: ["quads", "glutes"], secondary: ["adductors", "hamstrings"], stress: { lowerBack: 1, knees: 3, hips: 3, shoulders: 0, elbows: 0, wrists: 1 } },
-  { id: "reverse-lunge", name: "Dumbbell Reverse Lunge", equipment: "Dumbbell", category: "Legs – Single-leg", primary: ["quads", "glutes"], secondary: ["hamstrings", "adductors"], stress: { lowerBack: 1, knees: 2, hips: 2, shoulders: 0, elbows: 0, wrists: 1 } },
-  { id: "step-up", name: "Dumbbell Step-Up", equipment: "Dumbbell", category: "Legs – Single-leg", primary: ["quads", "glutes"], secondary: ["hamstrings"], stress: { lowerBack: 1, knees: 2, hips: 2, shoulders: 0, elbows: 0, wrists: 1 } },
+  { id: "back-squat", name: "Barbell Back Squat", equipment: "Barbell", requires: ["barbell", "rack"], category: "Legs – Squat", primary: ["quads", "glutes"], secondary: ["adductors", "lowerBack", "core"], stress: { lowerBack: 4, knees: 4, hips: 3, shoulders: 3, elbows: 1, wrists: 2 } },
+  { id: "front-squat", name: "Barbell Front Squat", equipment: "Barbell", requires: ["barbell", "rack"], category: "Legs – Squat", primary: ["quads", "glutes"], secondary: ["core", "upperBack"], stress: { lowerBack: 3, knees: 4, hips: 3, shoulders: 2, elbows: 2, wrists: 4 } },
+  { id: "safety-bar-squat", name: "Safety Bar Squat", equipment: "Barbell", requires: ["barbell", "rack"], category: "Legs – Squat", primary: ["quads", "glutes"], secondary: ["upperBack", "core"], stress: { lowerBack: 3, knees: 3, hips: 3, shoulders: 1, elbows: 0, wrists: 0 } },
+  { id: "goblet-squat", name: "Goblet Squat", equipment: "Dumbbell", requires: ["dumbbells"], category: "Legs – Squat", primary: ["quads", "glutes"], secondary: ["core", "adductors"], stress: { lowerBack: 2, knees: 3, hips: 2, shoulders: 1, elbows: 1, wrists: 1 } },
+  { id: "belt-squat", name: "Belt Squat", equipment: "Machine", requires: ["beltSquat"], category: "Legs – Squat", primary: ["quads", "glutes"], secondary: ["adductors"], stress: { lowerBack: 0, knees: 3, hips: 2, shoulders: 0, elbows: 0, wrists: 0 } },
+  { id: "leg-press", name: "Leg Press", equipment: "Machine", requires: ["legMachines"], category: "Legs – Squat", primary: ["quads", "glutes"], secondary: ["adductors", "hamstrings"], stress: { lowerBack: 2, knees: 3, hips: 2, shoulders: 0, elbows: 0, wrists: 0 } },
+  { id: "spanish-squat", name: "Spanish Squat (band)", equipment: "Band", requires: ["bands"], category: "Legs – Squat", primary: ["quads"], secondary: ["glutes"], stress: { lowerBack: 0, knees: 1, hips: 1, shoulders: 0, elbows: 0, wrists: 0 } },
+  { id: "leg-extension", name: "Leg Extension", equipment: "Machine", requires: ["legMachines"], category: "Legs – Squat", primary: ["quads"], secondary: [], stress: { lowerBack: 0, knees: 4, hips: 0, shoulders: 0, elbows: 0, wrists: 0 } },
+  { id: "bulgarian-split-squat", name: "Bulgarian Split Squat", equipment: "Dumbbell", requires: ["dumbbells", "bench"], category: "Legs – Single-leg", primary: ["quads", "glutes"], secondary: ["adductors", "hamstrings"], stress: { lowerBack: 1, knees: 3, hips: 3, shoulders: 0, elbows: 0, wrists: 1 } },
+  { id: "reverse-lunge", name: "Dumbbell Reverse Lunge", equipment: "Dumbbell", requires: ["dumbbells"], category: "Legs – Single-leg", primary: ["quads", "glutes"], secondary: ["hamstrings", "adductors"], stress: { lowerBack: 1, knees: 2, hips: 2, shoulders: 0, elbows: 0, wrists: 1 } },
+  { id: "step-up", name: "Dumbbell Step-Up", equipment: "Dumbbell", requires: ["dumbbells", "bench"], category: "Legs – Single-leg", primary: ["quads", "glutes"], secondary: ["hamstrings"], stress: { lowerBack: 1, knees: 2, hips: 2, shoulders: 0, elbows: 0, wrists: 1 } },
 
   // ---------- Hinge / posterior chain ----------
-  { id: "deadlift", name: "Conventional Deadlift", equipment: "Barbell", category: "Legs – Hinge", primary: ["hamstrings", "glutes", "lowerBack"], secondary: ["quads", "traps", "upperBack", "forearms"], stress: { lowerBack: 5, knees: 2, hips: 3, shoulders: 1, elbows: 1, wrists: 2 } },
-  { id: "romanian-deadlift", name: "Romanian Deadlift", equipment: "Barbell", category: "Legs – Hinge", primary: ["hamstrings", "glutes"], secondary: ["lowerBack", "forearms"], stress: { lowerBack: 4, knees: 1, hips: 3, shoulders: 1, elbows: 1, wrists: 2 } },
-  { id: "trap-bar-deadlift", name: "Trap Bar Deadlift", equipment: "Barbell", category: "Legs – Hinge", primary: ["glutes", "quads", "hamstrings"], secondary: ["lowerBack", "traps", "forearms"], stress: { lowerBack: 3, knees: 3, hips: 2, shoulders: 1, elbows: 1, wrists: 1 } },
-  { id: "hip-thrust", name: "Barbell Hip Thrust", equipment: "Barbell", category: "Legs – Hinge", primary: ["glutes"], secondary: ["hamstrings", "quads"], stress: { lowerBack: 1, knees: 1, hips: 2, shoulders: 0, elbows: 0, wrists: 0 } },
-  { id: "glute-bridge", name: "Glute Bridge", equipment: "Bodyweight", category: "Legs – Hinge", primary: ["glutes"], secondary: ["hamstrings"], stress: { lowerBack: 0, knees: 1, hips: 1, shoulders: 0, elbows: 0, wrists: 0 } },
-  { id: "cable-pull-through", name: "Cable Pull-Through", equipment: "Machine", category: "Legs – Hinge", primary: ["glutes", "hamstrings"], secondary: ["core"], stress: { lowerBack: 1, knees: 0, hips: 2, shoulders: 1, elbows: 1, wrists: 1 } },
-  { id: "back-extension", name: "45° Back Extension", equipment: "Machine", category: "Legs – Hinge", primary: ["lowerBack", "glutes", "hamstrings"], secondary: [], stress: { lowerBack: 3, knees: 0, hips: 2, shoulders: 0, elbows: 0, wrists: 0 } },
-  { id: "lying-leg-curl", name: "Lying Leg Curl", equipment: "Machine", category: "Legs – Hinge", primary: ["hamstrings"], secondary: [], stress: { lowerBack: 1, knees: 2, hips: 0, shoulders: 0, elbows: 0, wrists: 0 } },
+  { id: "deadlift", name: "Conventional Deadlift", equipment: "Barbell", requires: ["barbell"], category: "Legs – Hinge", primary: ["hamstrings", "glutes", "lowerBack"], secondary: ["quads", "traps", "upperBack", "forearms"], stress: { lowerBack: 5, knees: 2, hips: 3, shoulders: 1, elbows: 1, wrists: 2 } },
+  { id: "romanian-deadlift", name: "Romanian Deadlift", equipment: "Barbell", requires: ["barbell"], category: "Legs – Hinge", primary: ["hamstrings", "glutes"], secondary: ["lowerBack", "forearms"], stress: { lowerBack: 4, knees: 1, hips: 3, shoulders: 1, elbows: 1, wrists: 2 } },
+  { id: "trap-bar-deadlift", name: "Trap Bar Deadlift", equipment: "Barbell", requires: ["barbell"], category: "Legs – Hinge", primary: ["glutes", "quads", "hamstrings"], secondary: ["lowerBack", "traps", "forearms"], stress: { lowerBack: 3, knees: 3, hips: 2, shoulders: 1, elbows: 1, wrists: 1 } },
+  { id: "hip-thrust", name: "Barbell Hip Thrust", equipment: "Barbell", requires: ["barbell", "bench"], category: "Legs – Hinge", primary: ["glutes"], secondary: ["hamstrings", "quads"], stress: { lowerBack: 1, knees: 1, hips: 2, shoulders: 0, elbows: 0, wrists: 0 } },
+  { id: "glute-bridge", name: "Glute Bridge", equipment: "Bodyweight", requires: ["bodyweight"], category: "Legs – Hinge", primary: ["glutes"], secondary: ["hamstrings"], stress: { lowerBack: 0, knees: 1, hips: 1, shoulders: 0, elbows: 0, wrists: 0 } },
+  { id: "cable-pull-through", name: "Cable Pull-Through", equipment: "Machine", requires: ["cable"], category: "Legs – Hinge", primary: ["glutes", "hamstrings"], secondary: ["core"], stress: { lowerBack: 1, knees: 0, hips: 2, shoulders: 1, elbows: 1, wrists: 1 } },
+  { id: "back-extension", name: "45° Back Extension", equipment: "Machine", requires: ["legMachines"], category: "Legs – Hinge", primary: ["lowerBack", "glutes", "hamstrings"], secondary: [], stress: { lowerBack: 3, knees: 0, hips: 2, shoulders: 0, elbows: 0, wrists: 0 } },
+  { id: "lying-leg-curl", name: "Lying Leg Curl", equipment: "Machine", requires: ["legMachines"], category: "Legs – Hinge", primary: ["hamstrings"], secondary: [], stress: { lowerBack: 1, knees: 2, hips: 0, shoulders: 0, elbows: 0, wrists: 0 } },
 
   // ---------- Push ----------
-  { id: "bench-press", name: "Barbell Bench Press", equipment: "Barbell", category: "Push", primary: ["chest", "triceps", "frontDelts"], secondary: [], stress: { lowerBack: 1, knees: 0, hips: 0, shoulders: 4, elbows: 3, wrists: 3 } },
-  { id: "db-bench-press", name: "Dumbbell Bench Press", equipment: "Dumbbell", category: "Push", primary: ["chest", "triceps", "frontDelts"], secondary: [], stress: { lowerBack: 1, knees: 0, hips: 0, shoulders: 3, elbows: 2, wrists: 2 } },
-  { id: "incline-db-press", name: "Incline Dumbbell Press", equipment: "Dumbbell", category: "Push", primary: ["chest", "frontDelts", "triceps"], secondary: [], stress: { lowerBack: 1, knees: 0, hips: 0, shoulders: 3, elbows: 2, wrists: 2 } },
-  { id: "db-floor-press", name: "Dumbbell Floor Press (neutral grip)", equipment: "Dumbbell", category: "Push", primary: ["chest", "triceps"], secondary: ["frontDelts"], stress: { lowerBack: 0, knees: 0, hips: 0, shoulders: 1, elbows: 2, wrists: 1 } },
-  { id: "machine-chest-press", name: "Machine Chest Press", equipment: "Machine", category: "Push", primary: ["chest", "triceps", "frontDelts"], secondary: [], stress: { lowerBack: 0, knees: 0, hips: 0, shoulders: 2, elbows: 2, wrists: 1 } },
-  { id: "push-up", name: "Push-Up", equipment: "Bodyweight", category: "Push", primary: ["chest", "triceps", "frontDelts"], secondary: ["core"], stress: { lowerBack: 1, knees: 0, hips: 0, shoulders: 2, elbows: 2, wrists: 4 } },
-  { id: "cable-fly", name: "Cable Fly", equipment: "Machine", category: "Push", primary: ["chest"], secondary: ["frontDelts"], stress: { lowerBack: 0, knees: 0, hips: 0, shoulders: 2, elbows: 1, wrists: 1 } },
-  { id: "dips", name: "Parallel Bar Dips", equipment: "Bodyweight", category: "Push", primary: ["chest", "triceps", "frontDelts"], secondary: [], stress: { lowerBack: 0, knees: 0, hips: 0, shoulders: 5, elbows: 4, wrists: 3 } },
-  { id: "overhead-press", name: "Barbell Overhead Press", equipment: "Barbell", category: "Push", primary: ["frontDelts", "sideDelts", "triceps"], secondary: ["upperBack", "core"], stress: { lowerBack: 4, knees: 0, hips: 1, shoulders: 5, elbows: 3, wrists: 3 } },
-  { id: "db-shoulder-press", name: "Seated Dumbbell Shoulder Press", equipment: "Dumbbell", category: "Push", primary: ["frontDelts", "sideDelts", "triceps"], secondary: [], stress: { lowerBack: 2, knees: 0, hips: 0, shoulders: 4, elbows: 2, wrists: 2 } },
-  { id: "landmine-press", name: "Half-Kneeling Landmine Press", equipment: "Barbell", category: "Push", primary: ["frontDelts", "chest", "triceps"], secondary: ["core", "sideDelts"], stress: { lowerBack: 1, knees: 1, hips: 1, shoulders: 1, elbows: 2, wrists: 2 } },
-  { id: "lateral-raise", name: "Dumbbell Lateral Raise", equipment: "Dumbbell", category: "Push", primary: ["sideDelts"], secondary: ["traps"], stress: { lowerBack: 0, knees: 0, hips: 0, shoulders: 2, elbows: 1, wrists: 1 } },
-  { id: "cable-lateral-raise", name: "Cable Lateral Raise", equipment: "Machine", category: "Push", primary: ["sideDelts"], secondary: ["traps"], stress: { lowerBack: 0, knees: 0, hips: 0, shoulders: 1, elbows: 1, wrists: 1 } },
+  { id: "bench-press", name: "Barbell Bench Press", equipment: "Barbell", requires: ["barbell", "bench", "rack"], category: "Push", primary: ["chest", "triceps", "frontDelts"], secondary: [], stress: { lowerBack: 1, knees: 0, hips: 0, shoulders: 4, elbows: 3, wrists: 3 } },
+  { id: "db-bench-press", name: "Dumbbell Bench Press", equipment: "Dumbbell", requires: ["dumbbells", "bench"], category: "Push", primary: ["chest", "triceps", "frontDelts"], secondary: [], stress: { lowerBack: 1, knees: 0, hips: 0, shoulders: 3, elbows: 2, wrists: 2 } },
+  { id: "incline-db-press", name: "Incline Dumbbell Press", equipment: "Dumbbell", requires: ["dumbbells", "bench"], category: "Push", primary: ["chest", "frontDelts", "triceps"], secondary: [], stress: { lowerBack: 1, knees: 0, hips: 0, shoulders: 3, elbows: 2, wrists: 2 } },
+  { id: "db-floor-press", name: "Dumbbell Floor Press (neutral grip)", equipment: "Dumbbell", requires: ["dumbbells"], category: "Push", primary: ["chest", "triceps"], secondary: ["frontDelts"], stress: { lowerBack: 0, knees: 0, hips: 0, shoulders: 1, elbows: 2, wrists: 1 } },
+  { id: "machine-chest-press", name: "Machine Chest Press", equipment: "Machine", requires: ["cable"], category: "Push", primary: ["chest", "triceps", "frontDelts"], secondary: [], stress: { lowerBack: 0, knees: 0, hips: 0, shoulders: 2, elbows: 2, wrists: 1 } },
+  { id: "push-up", name: "Push-Up", equipment: "Bodyweight", requires: ["bodyweight"], category: "Push", primary: ["chest", "triceps", "frontDelts"], secondary: ["core"], stress: { lowerBack: 1, knees: 0, hips: 0, shoulders: 2, elbows: 2, wrists: 4 } },
+  { id: "cable-fly", name: "Cable Fly", equipment: "Machine", requires: ["cable"], category: "Push", primary: ["chest"], secondary: ["frontDelts"], stress: { lowerBack: 0, knees: 0, hips: 0, shoulders: 2, elbows: 1, wrists: 1 } },
+  { id: "dips", name: "Parallel Bar Dips", equipment: "Bodyweight", requires: ["bodyweight"], category: "Push", primary: ["chest", "triceps", "frontDelts"], secondary: [], stress: { lowerBack: 0, knees: 0, hips: 0, shoulders: 5, elbows: 4, wrists: 3 } },
+  { id: "overhead-press", name: "Barbell Overhead Press", equipment: "Barbell", requires: ["barbell", "rack"], category: "Push", primary: ["frontDelts", "sideDelts", "triceps"], secondary: ["upperBack", "core"], stress: { lowerBack: 4, knees: 0, hips: 1, shoulders: 5, elbows: 3, wrists: 3 } },
+  { id: "db-shoulder-press", name: "Seated Dumbbell Shoulder Press", equipment: "Dumbbell", requires: ["dumbbells", "bench"], category: "Push", primary: ["frontDelts", "sideDelts", "triceps"], secondary: [], stress: { lowerBack: 2, knees: 0, hips: 0, shoulders: 4, elbows: 2, wrists: 2 } },
+  { id: "landmine-press", name: "Half-Kneeling Landmine Press", equipment: "Barbell", requires: ["barbell"], category: "Push", primary: ["frontDelts", "chest", "triceps"], secondary: ["core", "sideDelts"], stress: { lowerBack: 1, knees: 1, hips: 1, shoulders: 1, elbows: 2, wrists: 2 } },
+  { id: "lateral-raise", name: "Dumbbell Lateral Raise", equipment: "Dumbbell", requires: ["dumbbells"], category: "Push", primary: ["sideDelts"], secondary: ["traps"], stress: { lowerBack: 0, knees: 0, hips: 0, shoulders: 2, elbows: 1, wrists: 1 } },
+  { id: "cable-lateral-raise", name: "Cable Lateral Raise", equipment: "Machine", requires: ["cable"], category: "Push", primary: ["sideDelts"], secondary: ["traps"], stress: { lowerBack: 0, knees: 0, hips: 0, shoulders: 1, elbows: 1, wrists: 1 } },
 
   // ---------- Pull ----------
-  { id: "pull-up", name: "Pull-Up", equipment: "Bodyweight", category: "Pull", primary: ["lats", "biceps"], secondary: ["upperBack", "forearms", "rearDelts"], stress: { lowerBack: 1, knees: 0, hips: 0, shoulders: 3, elbows: 3, wrists: 2 } },
-  { id: "lat-pulldown", name: "Lat Pulldown", equipment: "Machine", category: "Pull", primary: ["lats", "biceps"], secondary: ["upperBack", "rearDelts"], stress: { lowerBack: 0, knees: 0, hips: 0, shoulders: 2, elbows: 2, wrists: 1 } },
-  { id: "barbell-row", name: "Barbell Bent-Over Row", equipment: "Barbell", category: "Pull", primary: ["upperBack", "lats"], secondary: ["biceps", "rearDelts", "lowerBack", "forearms"], stress: { lowerBack: 4, knees: 1, hips: 2, shoulders: 2, elbows: 2, wrists: 2 } },
-  { id: "chest-supported-row", name: "Chest-Supported Dumbbell Row", equipment: "Dumbbell", category: "Pull", primary: ["upperBack", "lats"], secondary: ["biceps", "rearDelts"], stress: { lowerBack: 0, knees: 0, hips: 0, shoulders: 1, elbows: 1, wrists: 1 } },
-  { id: "seated-cable-row", name: "Seated Cable Row", equipment: "Machine", category: "Pull", primary: ["upperBack", "lats"], secondary: ["biceps", "rearDelts"], stress: { lowerBack: 2, knees: 0, hips: 1, shoulders: 1, elbows: 1, wrists: 1 } },
-  { id: "face-pull", name: "Cable Face Pull", equipment: "Machine", category: "Pull", primary: ["rearDelts", "upperBack"], secondary: ["traps"], stress: { lowerBack: 0, knees: 0, hips: 0, shoulders: 1, elbows: 1, wrists: 1 } },
+  { id: "pull-up", name: "Pull-Up", equipment: "Bodyweight", requires: ["pullupBar"], category: "Pull", primary: ["lats", "biceps"], secondary: ["upperBack", "forearms", "rearDelts"], stress: { lowerBack: 1, knees: 0, hips: 0, shoulders: 3, elbows: 3, wrists: 2 } },
+  { id: "lat-pulldown", name: "Lat Pulldown", equipment: "Machine", requires: ["cable"], category: "Pull", primary: ["lats", "biceps"], secondary: ["upperBack", "rearDelts"], stress: { lowerBack: 0, knees: 0, hips: 0, shoulders: 2, elbows: 2, wrists: 1 } },
+  { id: "barbell-row", name: "Barbell Bent-Over Row", equipment: "Barbell", requires: ["barbell"], category: "Pull", primary: ["upperBack", "lats"], secondary: ["biceps", "rearDelts", "lowerBack", "forearms"], stress: { lowerBack: 4, knees: 1, hips: 2, shoulders: 2, elbows: 2, wrists: 2 } },
+  { id: "chest-supported-row", name: "Chest-Supported Dumbbell Row", equipment: "Dumbbell", requires: ["dumbbells", "bench"], category: "Pull", primary: ["upperBack", "lats"], secondary: ["biceps", "rearDelts"], stress: { lowerBack: 0, knees: 0, hips: 0, shoulders: 1, elbows: 1, wrists: 1 } },
+  { id: "seated-cable-row", name: "Seated Cable Row", equipment: "Machine", requires: ["cable"], category: "Pull", primary: ["upperBack", "lats"], secondary: ["biceps", "rearDelts"], stress: { lowerBack: 2, knees: 0, hips: 1, shoulders: 1, elbows: 1, wrists: 1 } },
+  { id: "face-pull", name: "Cable Face Pull", equipment: "Machine", requires: ["cable"], category: "Pull", primary: ["rearDelts", "upperBack"], secondary: ["traps"], stress: { lowerBack: 0, knees: 0, hips: 0, shoulders: 1, elbows: 1, wrists: 1 } },
 
   // ---------- Arms ----------
-  { id: "barbell-curl", name: "Barbell Curl", equipment: "Barbell", category: "Arms", primary: ["biceps"], secondary: ["forearms"], stress: { lowerBack: 1, knees: 0, hips: 0, shoulders: 1, elbows: 3, wrists: 4 } },
-  { id: "hammer-curl", name: "Dumbbell Hammer Curl", equipment: "Dumbbell", category: "Arms", primary: ["biceps", "forearms"], secondary: [], stress: { lowerBack: 0, knees: 0, hips: 0, shoulders: 0, elbows: 2, wrists: 1 } },
-  { id: "skull-crusher", name: "EZ-Bar Skull Crusher", equipment: "Barbell", category: "Arms", primary: ["triceps"], secondary: [], stress: { lowerBack: 0, knees: 0, hips: 0, shoulders: 2, elbows: 5, wrists: 3 } },
-  { id: "triceps-pushdown", name: "Rope Triceps Pushdown", equipment: "Machine", category: "Arms", primary: ["triceps"], secondary: [], stress: { lowerBack: 0, knees: 0, hips: 0, shoulders: 0, elbows: 2, wrists: 1 } },
+  { id: "barbell-curl", name: "Barbell Curl", equipment: "Barbell", requires: ["barbell"], category: "Arms", primary: ["biceps"], secondary: ["forearms"], stress: { lowerBack: 1, knees: 0, hips: 0, shoulders: 1, elbows: 3, wrists: 4 } },
+  { id: "hammer-curl", name: "Dumbbell Hammer Curl", equipment: "Dumbbell", requires: ["dumbbells"], category: "Arms", primary: ["biceps", "forearms"], secondary: [], stress: { lowerBack: 0, knees: 0, hips: 0, shoulders: 0, elbows: 2, wrists: 1 } },
+  { id: "skull-crusher", name: "EZ-Bar Skull Crusher", equipment: "Barbell", requires: ["barbell", "bench"], category: "Arms", primary: ["triceps"], secondary: [], stress: { lowerBack: 0, knees: 0, hips: 0, shoulders: 2, elbows: 5, wrists: 3 } },
+  { id: "triceps-pushdown", name: "Rope Triceps Pushdown", equipment: "Machine", requires: ["cable"], category: "Arms", primary: ["triceps"], secondary: [], stress: { lowerBack: 0, knees: 0, hips: 0, shoulders: 0, elbows: 2, wrists: 1 } },
 
   // ---------- Core ----------
-  { id: "plank", name: "Forearm Plank", equipment: "Bodyweight", category: "Core", primary: ["core"], secondary: [], stress: { lowerBack: 1, knees: 0, hips: 0, shoulders: 2, elbows: 1, wrists: 0 } },
-  { id: "dead-bug", name: "Dead Bug", equipment: "Bodyweight", category: "Core", primary: ["core"], secondary: [], stress: { lowerBack: 0, knees: 0, hips: 1, shoulders: 0, elbows: 0, wrists: 0 } },
-  { id: "pallof-press", name: "Pallof Press", equipment: "Machine", category: "Core", primary: ["core"], secondary: [], stress: { lowerBack: 0, knees: 0, hips: 0, shoulders: 1, elbows: 1, wrists: 1 } },
+  { id: "plank", name: "Forearm Plank", equipment: "Bodyweight", requires: ["bodyweight"], category: "Core", primary: ["core"], secondary: [], stress: { lowerBack: 1, knees: 0, hips: 0, shoulders: 2, elbows: 1, wrists: 0 } },
+  { id: "dead-bug", name: "Dead Bug", equipment: "Bodyweight", requires: ["bodyweight"], category: "Core", primary: ["core"], secondary: [], stress: { lowerBack: 0, knees: 0, hips: 1, shoulders: 0, elbows: 0, wrists: 0 } },
+  { id: "pallof-press", name: "Pallof Press", equipment: "Machine", requires: ["cable"], category: "Core", primary: ["core"], secondary: [], stress: { lowerBack: 0, knees: 0, hips: 0, shoulders: 1, elbows: 1, wrists: 1 } },
+
+  // ---------- Home & bodyweight friendly ----------
+  { id: "bodyweight-squat", name: "Bodyweight Squat", equipment: "Bodyweight", requires: ["bodyweight"], category: "Legs – Squat", primary: ["quads", "glutes"], secondary: ["core"], stress: { lowerBack: 1, knees: 2, hips: 2, shoulders: 0, elbows: 0, wrists: 0 } },
+  { id: "bodyweight-split-squat", name: "Bodyweight Split Squat", equipment: "Bodyweight", requires: ["bodyweight"], category: "Legs – Single-leg", primary: ["quads", "glutes"], secondary: ["adductors", "hamstrings"], stress: { lowerBack: 0, knees: 2, hips: 2, shoulders: 0, elbows: 0, wrists: 0 } },
+  { id: "wall-sit", name: "Wall Sit", equipment: "Bodyweight", requires: ["bodyweight"], category: "Legs – Squat", primary: ["quads"], secondary: ["glutes"], stress: { lowerBack: 0, knees: 2, hips: 1, shoulders: 0, elbows: 0, wrists: 0 } },
+  { id: "single-leg-glute-bridge", name: "Single-Leg Glute Bridge", equipment: "Bodyweight", requires: ["bodyweight"], category: "Legs – Hinge", primary: ["glutes"], secondary: ["hamstrings"], stress: { lowerBack: 1, knees: 1, hips: 1, shoulders: 0, elbows: 0, wrists: 0 } },
+  { id: "frog-pump", name: "Frog Pump", equipment: "Bodyweight", requires: ["bodyweight"], category: "Legs – Hinge", primary: ["glutes"], secondary: ["adductors"], stress: { lowerBack: 0, knees: 0, hips: 1, shoulders: 0, elbows: 0, wrists: 0 } },
+  { id: "kb-swing", name: "Kettlebell Swing", equipment: "Kettlebell", requires: ["kettlebells"], category: "Legs – Hinge", primary: ["glutes", "hamstrings"], secondary: ["lowerBack", "core"], stress: { lowerBack: 3, knees: 1, hips: 3, shoulders: 2, elbows: 1, wrists: 2 } },
+  { id: "db-romanian-deadlift", name: "Dumbbell Romanian Deadlift", equipment: "Dumbbell", requires: ["dumbbells"], category: "Legs – Hinge", primary: ["hamstrings", "glutes"], secondary: ["lowerBack", "forearms"], stress: { lowerBack: 3, knees: 1, hips: 3, shoulders: 1, elbows: 1, wrists: 1 } },
+  { id: "single-leg-rdl", name: "Bodyweight Single-Leg RDL", equipment: "Bodyweight", requires: ["bodyweight"], category: "Legs – Hinge", primary: ["hamstrings", "glutes"], secondary: ["core"], stress: { lowerBack: 1, knees: 1, hips: 2, shoulders: 0, elbows: 0, wrists: 0 } },
+  { id: "sliding-leg-curl", name: "Sliding Leg Curl (towel)", equipment: "Bodyweight", requires: ["bodyweight"], category: "Legs – Hinge", primary: ["hamstrings"], secondary: ["glutes"], stress: { lowerBack: 1, knees: 2, hips: 1, shoulders: 0, elbows: 0, wrists: 0 } },
+  { id: "superman", name: "Superman Hold", equipment: "Bodyweight", requires: ["bodyweight"], category: "Legs – Hinge", primary: ["lowerBack", "glutes"], secondary: ["upperBack"], stress: { lowerBack: 2, knees: 0, hips: 1, shoulders: 1, elbows: 0, wrists: 0 } },
+  { id: "incline-push-up", name: "Incline Push-Up", equipment: "Bodyweight", requires: ["bodyweight"], category: "Push", primary: ["chest", "triceps", "frontDelts"], secondary: ["core"], stress: { lowerBack: 0, knees: 0, hips: 0, shoulders: 1, elbows: 1, wrists: 3 } },
+  { id: "diamond-push-up", name: "Diamond Push-Up", equipment: "Bodyweight", requires: ["bodyweight"], category: "Arms", primary: ["triceps", "chest"], secondary: ["frontDelts", "core"], stress: { lowerBack: 1, knees: 0, hips: 0, shoulders: 2, elbows: 3, wrists: 4 } },
+  { id: "pike-push-up", name: "Pike Push-Up", equipment: "Bodyweight", requires: ["bodyweight"], category: "Push", primary: ["frontDelts", "triceps"], secondary: ["sideDelts", "upperBack"], stress: { lowerBack: 0, knees: 0, hips: 1, shoulders: 4, elbows: 3, wrists: 4 } },
+  { id: "band-lateral-raise", name: "Band Lateral Raise", equipment: "Band", requires: ["bands"], category: "Push", primary: ["sideDelts"], secondary: ["traps"], stress: { lowerBack: 0, knees: 0, hips: 0, shoulders: 1, elbows: 1, wrists: 1 } },
+  { id: "doorframe-lateral-raise", name: "Isometric Doorframe Lateral Raise", equipment: "Bodyweight", requires: ["bodyweight"], category: "Push", primary: ["sideDelts"], secondary: ["traps"], stress: { lowerBack: 0, knees: 0, hips: 0, shoulders: 1, elbows: 0, wrists: 0 } },
+  { id: "prone-ytw", name: "Prone Y-T-W Raise", equipment: "Bodyweight", requires: ["bodyweight"], category: "Pull", primary: ["rearDelts", "upperBack"], secondary: ["traps"], stress: { lowerBack: 0, knees: 0, hips: 0, shoulders: 1, elbows: 0, wrists: 0 } },
+  { id: "band-face-pull", name: "Band Face Pull", equipment: "Band", requires: ["bands"], category: "Pull", primary: ["rearDelts", "upperBack"], secondary: ["traps"], stress: { lowerBack: 0, knees: 0, hips: 0, shoulders: 1, elbows: 1, wrists: 1 } },
+  { id: "towel-door-row", name: "Towel Door Row", equipment: "Bodyweight", requires: ["bodyweight"], category: "Pull", primary: ["upperBack", "lats"], secondary: ["biceps", "rearDelts"], stress: { lowerBack: 0, knees: 0, hips: 0, shoulders: 1, elbows: 1, wrists: 1 } },
+  { id: "inverted-table-row", name: "Inverted Table Row", equipment: "Bodyweight", requires: ["bodyweight"], category: "Pull", primary: ["upperBack", "lats"], secondary: ["biceps", "rearDelts", "core"], stress: { lowerBack: 1, knees: 0, hips: 1, shoulders: 1, elbows: 2, wrists: 1 } },
+  { id: "chin-up", name: "Chin-Up", equipment: "Bodyweight", requires: ["pullupBar"], category: "Pull", primary: ["biceps", "lats"], secondary: ["upperBack", "forearms"], stress: { lowerBack: 1, knees: 0, hips: 0, shoulders: 2, elbows: 3, wrists: 2 } },
+  { id: "towel-curl", name: "Isometric Towel Curl", equipment: "Bodyweight", requires: ["bodyweight"], category: "Arms", primary: ["biceps"], secondary: ["forearms"], stress: { lowerBack: 0, knees: 0, hips: 0, shoulders: 0, elbows: 1, wrists: 1 } },
+  { id: "inverted-chin-row", name: "Underhand Inverted Table Row", equipment: "Bodyweight", requires: ["bodyweight"], category: "Arms", primary: ["biceps", "lats"], secondary: ["upperBack"], stress: { lowerBack: 1, knees: 0, hips: 1, shoulders: 1, elbows: 2, wrists: 2 } },
+  { id: "bench-dip", name: "Bench Dip (chair)", equipment: "Bodyweight", requires: ["bodyweight"], category: "Arms", primary: ["triceps"], secondary: ["chest", "frontDelts"], stress: { lowerBack: 0, knees: 0, hips: 0, shoulders: 4, elbows: 3, wrists: 3 } },
+  { id: "band-pushdown", name: "Band Triceps Pushdown", equipment: "Band", requires: ["bands"], category: "Arms", primary: ["triceps"], secondary: [], stress: { lowerBack: 0, knees: 0, hips: 0, shoulders: 0, elbows: 2, wrists: 1 } },
+  { id: "db-overhead-extension", name: "Dumbbell Overhead Triceps Extension", equipment: "Dumbbell", requires: ["dumbbells"], category: "Arms", primary: ["triceps"], secondary: [], stress: { lowerBack: 0, knees: 0, hips: 0, shoulders: 3, elbows: 4, wrists: 2 } },
+  { id: "side-plank", name: "Side Plank", equipment: "Bodyweight", requires: ["bodyweight"], category: "Core", primary: ["core"], secondary: [], stress: { lowerBack: 1, knees: 0, hips: 1, shoulders: 2, elbows: 1, wrists: 0 } },
+  { id: "band-pallof-press", name: "Band Pallof Press", equipment: "Band", requires: ["bands"], category: "Core", primary: ["core"], secondary: [], stress: { lowerBack: 0, knees: 0, hips: 0, shoulders: 1, elbows: 1, wrists: 1 } },
 ];
 
 // Each issue maps to the joint stress scores that matter for it.

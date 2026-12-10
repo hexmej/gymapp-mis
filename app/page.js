@@ -1,14 +1,27 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { ISSUES, DRILLS, MUSCLES } from "../data/exercises";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ISSUES, DRILLS, MUSCLES, GEAR, GYM_PRESETS } from "../data/exercises";
 import { getRecommendations } from "../lib/recommend";
 import ThemeToggle from "./components/ThemeToggle";
 import StressMeter from "./components/StressMeter";
 import ExercisePicker from "./components/ExercisePicker";
 import BodyMap from "./components/BodyMap";
 import LegendTip from "./components/LegendTip";
+import GymSelector from "./components/GymSelector";
 
+const GEAR_KEY = "4everlift-equipment";
+const GEAR_LABEL = Object.fromEntries(GEAR.map((g) => [g.id, g.label]));
+const gearNames = (ids) => ids.map((id) => GEAR_LABEL[id]).join(", ");
+
+function NeedsTag({ missing, prefix = "Needs" }) {
+  if (!missing?.length) return null;
+  return (
+    <span className="needs">
+      {prefix}: {gearNames(missing)}
+    </span>
+  );
+}
 
 // Compact card for the "Your lift" vs "Best swap" comparison.
 function CompareCard({ item, eyebrow, showIssueNames }) {
@@ -18,6 +31,7 @@ function CompareCard({ item, eyebrow, showIssueNames }) {
       <h3>{item.exercise.name}</h3>
       <p className="compare-muscles">{item.exercise.primary.map((m) => MUSCLES[m]).join(", ")}</p>
       <span className="equip">{item.exercise.equipment}</span>
+      <NeedsTag missing={item.missing} prefix="You don't have" />
       <div className="meters">
         {item.ratings.map((r) => (
           <StressMeter
@@ -36,7 +50,9 @@ function ExerciseCard({ item, rank, isOriginal, showIssueNames, delay = 0 }) {
   const { exercise, ratings } = item;
   return (
     <li
-      className={`card fade-in rate-${item.worstRating.key} ${isOriginal ? "card-original" : ""}`}
+      className={`card fade-in rate-${item.worstRating.key} ${isOriginal ? "card-original" : ""} ${
+        item.missing?.length ? "card-needs-gear" : ""
+      }`}
       style={{ animationDelay: `${80 + delay * 60}ms` }}
     >
       <div className="card-head">
@@ -55,6 +71,7 @@ function ExerciseCard({ item, rank, isOriginal, showIssueNames, delay = 0 }) {
       </p>
       <div className="tags">
         <span className="equip">{exercise.equipment}</span>
+        <NeedsTag missing={item.missing} />
         {!isOriginal && (
           <span className={`match match-${item.match.toLowerCase()}`}>
             <span className="match-text">Muscle match</span>
@@ -90,9 +107,53 @@ export default function Home() {
   const [exerciseId, setExerciseId] = useState("");
   const [issueIds, setIssueIds] = useState([]);
   const [errors, setErrors] = useState([]);
-  const [results, setResults] = useState(null);
+  const [query, setQuery] = useState(null); // submitted { exerciseId, issueIds }
   const [runId, setRunId] = useState(0);
+  const [showAll, setShowAll] = useState(false);
   const resultsRef = useRef(null);
+  const gymRef = useRef(null);
+
+  // Equipment setting, remembered in localStorage (no account needed).
+  const [gymPreset, setGymPreset] = useState("full");
+  const [customGear, setCustomGear] = useState(GYM_PRESETS.find((p) => p.id === "home").gear);
+  const [gearLoaded, setGearLoaded] = useState(false);
+
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(GEAR_KEY));
+      if (saved && GYM_PRESETS.some((p) => p.id === saved.preset)) setGymPreset(saved.preset);
+      if (Array.isArray(saved?.custom)) setCustomGear(saved.custom.filter((g) => GEAR_LABEL[g]));
+    } catch {}
+    setGearLoaded(true);
+  }, []);
+
+  useEffect(() => {
+    if (!gearLoaded) return;
+    try {
+      localStorage.setItem(GEAR_KEY, JSON.stringify({ preset: gymPreset, custom: customGear }));
+    } catch {}
+  }, [gymPreset, customGear, gearLoaded]);
+
+  const preset = GYM_PRESETS.find((p) => p.id === gymPreset);
+  const gear = preset.gear ?? customGear;
+  const gymSummary = preset.id === "custom" ? `Custom (${customGear.length} items)` : preset.label;
+
+  // Results update live if the equipment setting changes after searching.
+  const results = useMemo(
+    () => (query ? getRecommendations(query.exerciseId, query.issueIds, gear) : null),
+    [query, gear]
+  );
+
+  useEffect(() => setShowAll(false), [query, gear]);
+
+  function toggleGear(id) {
+    setCustomGear((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  }
+
+  function changeGym() {
+    gymRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    gymRef.current?.querySelector("input:checked")?.focus({ preventScroll: true });
+  }
 
   function toggleIssue(id) {
     setIssueIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
@@ -105,10 +166,10 @@ export default function Home() {
     if (issueIds.length === 0) errs.push("Please select at least one issue you're dealing with.");
     setErrors(errs);
     if (errs.length) {
-      setResults(null);
+      setQuery(null);
       return;
     }
-    setResults(getRecommendations(exerciseId, issueIds));
+    setQuery({ exerciseId, issueIds });
     setRunId((n) => n + 1);
     setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
   }
@@ -139,8 +200,18 @@ export default function Home() {
     <main className="container">
 
       <form onSubmit={handleSubmit} className="panel" noValidate>
-        <label htmlFor="exercise" className="label">
-          1. Exercise you planned to do
+        <fieldset className="fieldset fieldset-first" ref={gymRef}>
+          <legend className="label">1. Where are you training?</legend>
+          <GymSelector
+            preset={gymPreset}
+            customGear={customGear}
+            onPreset={setGymPreset}
+            onToggleGear={toggleGear}
+          />
+        </fieldset>
+
+        <label htmlFor="exercise" className="label label-spaced">
+          2. Exercise you planned to do
         </label>
         <ExercisePicker
           id="exercise"
@@ -150,7 +221,7 @@ export default function Home() {
         />
 
         <fieldset className="fieldset">
-          <legend className="label">2. Where does it bother you?</legend>
+          <legend className="label">3. Where does it bother you?</legend>
           <p className="field-hint">Tap the sore area on the body. Tap again to remove it.</p>
           <BodyMap selected={issueIds} onToggle={toggleIssue} />
           <p className="field-hint list-hint">Or choose from the list:</p>
@@ -191,21 +262,58 @@ export default function Home() {
             <h2>Your results</h2>
             <LegendTip issuesText={results.issues.map((i) => i.label).join(", ")} />
           </div>
+          <p className="showing">
+            Showing: <strong>{gymSummary}</strong>
+            <span aria-hidden="true"> · </span>
+            <button type="button" className="link-button" onClick={changeGym}>
+              Change
+            </button>
+          </p>
 
           <div className="compare fade-in">
             <CompareCard item={results.original} eyebrow="Your lift" showIssueNames={multi} />
             <span className="compare-arrow" aria-hidden="true">→</span>
-            {results.alternatives[0] && (
+            {results.alternatives[0] ? (
               <CompareCard item={results.alternatives[0]} eyebrow="Best swap" showIssueNames={multi} />
+            ) : (
+              <div className="compare-card compare-empty">
+                <span className="eyebrow">Best swap</span>
+                <p>No swaps match your equipment yet.</p>
+              </div>
             )}
           </div>
 
-          <h2 className="section-title">Top {results.alternatives.length} alternatives</h2>
-          <ol className="cards">
-            {results.alternatives.map((alt, i) => (
-              <ExerciseCard key={alt.exercise.id} item={alt} rank={i + 1} showIssueNames={multi} delay={i} />
-            ))}
-          </ol>
+          {(() => {
+            const list = showAll ? results.withAll : results.alternatives;
+            return (
+              <>
+                <h2 className="section-title">
+                  {showAll ? `Top ${list.length} alternatives (all equipment)` : `Top ${list.length} alternatives`}
+                </h2>
+                {list.length > 0 && (
+                  <ol className="cards">
+                    {list.map((alt, i) => (
+                      <ExerciseCard key={alt.exercise.id} item={alt} rank={i + 1} showIssueNames={multi} delay={i} />
+                    ))}
+                  </ol>
+                )}
+                {results.hiddenCount > 0 && (
+                  <div className="shortfall">
+                    <p>
+                      {showAll
+                        ? `Showing ${results.hiddenCount} ${results.hiddenCount === 1 ? "option" : "options"} that ${
+                            results.hiddenCount === 1 ? "needs" : "need"
+                          } equipment you don't have.`
+                        : `${results.hiddenCount} more ${results.hiddenCount === 1 ? "option needs" : "options need"} equipment you don't have.`}
+                    </p>
+                    <button type="button" className="secondary-button" onClick={() => setShowAll((v) => !v)}>
+                      {showAll ? "Show only my equipment" : "Show all"}
+                    </button>
+                  </div>
+                )}
+              </>
+            );
+          })()}
 
           <h2 className="section-title">Rehab &amp; mobility drills</h2>
           <ul className="drill-grid">
