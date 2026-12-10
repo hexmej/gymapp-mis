@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { supabase } from "../../lib/supabase";
 import { useAuth } from "../../lib/useAuth";
@@ -10,6 +11,24 @@ export default function AppHeader() {
   const pathname = usePathname();
   const router = useRouter();
   const { user, ready } = useAuth();
+  const navRef = useRef(null);
+  const [hasMore, setHasMore] = useState(false);
+
+  // On narrow screens the links scroll sideways: keep the current page's link
+  // in view, and fade the edge while there's more to the right.
+  useEffect(() => {
+    const nav = navRef.current;
+    if (!nav) return;
+    const update = () => setHasMore(nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 4);
+    nav.querySelector(".is-current")?.scrollIntoView({ block: "nearest", inline: "center" });
+    update();
+    nav.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      nav.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, [pathname, user, ready]);
 
   async function logOut() {
     await supabase?.auth.signOut();
@@ -42,9 +61,11 @@ export default function AppHeader() {
         <ThemeToggle />
       </div>
       <nav className="appnav" aria-label="Main">
-        <div className="appnav-inner">
+        <div ref={navRef} className={`appnav-inner ${hasMore ? "has-more" : ""}`}>
           {link("/", "Search")}
           {link("/saved", "Saved")}
+          {user && link("/checkin", "Check-in")}
+          {user && link("/dashboard", "Dashboard")}
           {user && link("/profile", "Profile")}
           <span className="appnav-spacer" />
           {ready &&
