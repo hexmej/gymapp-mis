@@ -29,7 +29,7 @@ export default function GymSelector({ preset, customGear, onPreset, onToggleGear
           const on = preset === p.id;
           return (
             <label key={p.id} className={`gym-card ${on ? "is-on" : ""}`}>
-              <input type="radio" name="gym-preset" value={p.id} aria-label={`${p.label}: ${p.note}`} checked={on} onChange={() => onPreset(p.id)} />
+              <input type="radio" name="gym-preset" value={p.id} aria-label={`${p.label}: ${p.note}`} checked={on} onChange={() => onPreset(p.id)} onClick={() => onPreset(p.id)} />
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 {ICONS[p.id]}
               </svg>
