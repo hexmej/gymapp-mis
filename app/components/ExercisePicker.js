@@ -2,28 +2,11 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { EXERCISES, MUSCLES } from "../../data/exercises";
-
-// Muscle group for each exercise, based on its first primary muscle.
-const GROUP_OF = {
-  quads: "Quads",
-  glutes: "Glutes",
-  hamstrings: "Hamstrings & lower back",
-  lowerBack: "Hamstrings & lower back",
-  chest: "Chest",
-  frontDelts: "Shoulders",
-  sideDelts: "Shoulders",
-  rearDelts: "Shoulders",
-  lats: "Back",
-  upperBack: "Back",
-  biceps: "Biceps",
-  triceps: "Triceps",
-  core: "Core",
-};
-const GROUP_ORDER = ["Quads", "Glutes", "Hamstrings & lower back", "Chest", "Shoulders", "Back", "Biceps", "Triceps", "Core"];
+import { GROUP_ORDER, muscleGroupOf } from "../../lib/groups";
 
 const ITEMS = EXERCISES.map((e) => ({
   ...e,
-  group: GROUP_OF[e.primary[0]],
+  group: muscleGroupOf(e),
   search: [e.name, e.equipment, ...e.primary.map((m) => MUSCLES[m])].join(" ").toLowerCase(),
 }));
 

@@ -1,16 +1,19 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { EXERCISES, ISSUES, DRILLS, MUSCLES, GEAR, GYM_PRESETS } from "../data/exercises";
 import { getRecommendations } from "../lib/recommend";
-import ThemeToggle from "./components/ThemeToggle";
+import AppHeader from "./components/AppHeader";
 import StressMeter from "./components/StressMeter";
 import ExercisePicker from "./components/ExercisePicker";
 import BodyMap from "./components/BodyMap";
 import LegendTip from "./components/LegendTip";
 import GymSelector from "./components/GymSelector";
+import { useAuth } from "../lib/useAuth";
+import { readLocalGym, writeLocalGym, saveGymToProfile, syncGymOnLogin } from "../lib/gymSettings";
+import { saveSwap, savedAlternativeIds, setPendingSave } from "../lib/swaps";
 
-const GEAR_KEY = "4everlift-equipment";
 const GEAR_LABEL = Object.fromEntries(GEAR.map((g) => [g.id, g.label]));
 const gearNames = (ids) => ids.map((id) => GEAR_LABEL[id]).join(", ");
 const muscleNames = (exercise) => exercise.primary.map((m) => MUSCLES[m]).join(", ");
@@ -21,6 +24,31 @@ function NeedsTag({ missing, prefix = "Needs" }) {
     <span className="needs">
       {prefix}: {gearNames(missing)}
     </span>
+  );
+}
+
+// Save button for an alternative. state: "idle" | "saving" | "saved" | "error"
+function SaveButton({ state = "idle", onSave, name }) {
+  const saved = state === "saved";
+  return (
+    <button
+      type="button"
+      className={`save-button ${saved ? "is-saved" : ""}`}
+      onClick={onSave}
+      disabled={saved || state === "saving"}
+      aria-label={saved ? `${name} saved` : `Save ${name}`}
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path
+          d="M6 3.5h12a1 1 0 0 1 1 1V21l-7-4.5L5 21V4.5a1 1 0 0 1 1-1Z"
+          fill={saved ? "currentColor" : "none"}
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinejoin="round"
+        />
+      </svg>
+      {saved ? "Saved" : state === "saving" ? "Saving…" : state === "error" ? "Try again" : "Save"}
+    </button>
   );
 }
 
@@ -40,7 +68,7 @@ function Meters({ item, showIssueNames }) {
 }
 
 // Compact card for the "Your lift" vs "Best swap" comparison.
-function CompareCard({ item, eyebrow, showIssueNames }) {
+function CompareCard({ item, eyebrow, showIssueNames, saveState, onSave }) {
   return (
     <div className={`compare-card rate-${item.worstRating.key}`}>
       <span className="eyebrow">{eyebrow}</span>
@@ -50,11 +78,12 @@ function CompareCard({ item, eyebrow, showIssueNames }) {
       </p>
       <NeedsTag missing={item.missing} prefix="You don't have" />
       <Meters item={item} showIssueNames={showIssueNames} />
+      {onSave && <SaveButton state={saveState} onSave={onSave} name={item.exercise.name} />}
     </div>
   );
 }
 
-function ExerciseCard({ item, rank, showIssueNames, delay = 0 }) {
+function ExerciseCard({ item, rank, showIssueNames, delay = 0, saveState, onSave }) {
   const { exercise } = item;
   return (
     <li
@@ -64,6 +93,7 @@ function ExerciseCard({ item, rank, showIssueNames, delay = 0 }) {
       <div className="card-head">
         <span className="rank">#{rank}</span>
         <h3>{exercise.name}</h3>
+        <SaveButton state={saveState} onSave={onSave} name={exercise.name} />
       </div>
       <p className="meta">
         {muscleNames(exercise)} · {exercise.equipment} · <span className="meta-match">{item.match} match</span>
@@ -86,30 +116,45 @@ export default function Home() {
   const resultsRef = useRef(null);
   const formRef = useRef(null);
 
-  // Equipment setting, remembered in localStorage (no account needed).
+  const router = useRouter();
+  const { user } = useAuth();
+  const [saveStates, setSaveStates] = useState({}); // alternative id -> save state
+
+  // Equipment setting, remembered in localStorage (no account needed) and
+  // copied to the user's profile when logged in.
   const [gymPreset, setGymPreset] = useState("full");
   const [customGear, setCustomGear] = useState(GYM_PRESETS.find((p) => p.id === "home").gear);
   const [gymCollapsed, setGymCollapsed] = useState(false);
-  const [gearLoaded, setGearLoaded] = useState(false);
+  const [gymChosen, setGymChosen] = useState(false); // has the user actually picked one?
+
+  function applyGym(setting) {
+    setGymPreset(setting.preset);
+    if (setting.custom.length || setting.preset === "custom") setCustomGear(setting.custom);
+    setGymChosen(true);
+    setGymCollapsed(true); // they've picked before: show the one-line summary
+  }
 
   useEffect(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem(GEAR_KEY));
-      if (saved && GYM_PRESETS.some((p) => p.id === saved.preset)) {
-        setGymPreset(saved.preset);
-        setGymCollapsed(true); // they've picked before: show the one-line summary
-      }
-      if (Array.isArray(saved?.custom)) setCustomGear(saved.custom.filter((g) => GEAR_LABEL[g]));
-    } catch {}
-    setGearLoaded(true);
+    const saved = readLocalGym();
+    if (saved) applyGym(saved);
   }, []);
 
+  // Logged in on this device but never picked here: use the profile's setting.
   useEffect(() => {
-    if (!gearLoaded) return;
-    try {
-      localStorage.setItem(GEAR_KEY, JSON.stringify({ preset: gymPreset, custom: customGear }));
-    } catch {}
-  }, [gymPreset, customGear, gearLoaded]);
+    if (!user || readLocalGym()) return;
+    syncGymOnLogin(user.id).then(() => {
+      const fromProfile = readLocalGym();
+      if (fromProfile) applyGym(fromProfile);
+    });
+  }, [user]);
+
+  // Only store a setting once the user has actually chosen one.
+  useEffect(() => {
+    if (!gymChosen) return;
+    const setting = { preset: gymPreset, custom: customGear };
+    writeLocalGym(setting);
+    if (user) saveGymToProfile(user.id, setting);
+  }, [gymPreset, customGear, gymChosen, user]);
 
   const preset = GYM_PRESETS.find((p) => p.id === gymPreset);
   const gear = preset.gear ?? customGear;
@@ -123,12 +168,46 @@ export default function Home() {
 
   useEffect(() => setShowAll(false), [query, gear]);
 
+  // Mark alternatives that are already in Saved swaps for this search.
+  useEffect(() => {
+    setSaveStates({});
+    if (!user || !query) return;
+    savedAlternativeIds(query.exerciseId, query.issueIds).then((ids) =>
+      setSaveStates(Object.fromEntries(ids.map((id) => [id, "saved"])))
+    );
+  }, [user, query]);
+
+  async function handleSave(alt) {
+    const swap = {
+      originalId: query.exerciseId,
+      alternativeId: alt.exercise.id,
+      issueIds: query.issueIds,
+      stress: alt.worst,
+      rating: alt.worstRating.key,
+    };
+    if (!user) {
+      // Logged-out users can search freely; they only need an account to save.
+      setPendingSave(swap);
+      router.push("/login");
+      return;
+    }
+    setSaveStates((s) => ({ ...s, [alt.exercise.id]: "saving" }));
+    try {
+      await saveSwap(swap);
+      setSaveStates((s) => ({ ...s, [alt.exercise.id]: "saved" }));
+    } catch {
+      setSaveStates((s) => ({ ...s, [alt.exercise.id]: "error" }));
+    }
+  }
+
   function pickPreset(id) {
     setGymPreset(id);
+    setGymChosen(true);
     if (id !== "custom") setGymCollapsed(true);
   }
 
   function toggleGear(id) {
+    setGymChosen(true);
     setCustomGear((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
   }
 
@@ -156,6 +235,7 @@ export default function Home() {
     setRunId((n) => n + 1);
     setFormCollapsed(true);
     setGymCollapsed(true);
+    setGymChosen(true); // searching with the default counts as choosing it
     setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
   }
 
@@ -167,25 +247,7 @@ export default function Home() {
 
   return (
     <>
-      <header className="appbar">
-        <div className="appbar-inner">
-          <div className="brand">
-            <svg className="logo" viewBox="0 0 40 40" aria-hidden="true">
-              <rect width="40" height="40" rx="10" fill="#fff" />
-              <rect x="6" y="13" width="5" height="14" rx="1.5" fill="currentColor" />
-              <rect x="11.5" y="16" width="3.5" height="8" rx="1" fill="currentColor" />
-              <rect x="15" y="18.5" width="10" height="3" fill="currentColor" />
-              <rect x="25" y="16" width="3.5" height="8" rx="1" fill="currentColor" />
-              <rect x="29" y="13" width="5" height="14" rx="1.5" fill="currentColor" />
-            </svg>
-            <div>
-              <h1>4everLift</h1>
-              <p className="tagline">Train around it, not through it.</p>
-            </div>
-          </div>
-          <ThemeToggle />
-        </div>
-      </header>
+      <AppHeader />
 
       <main className="container">
         <div ref={formRef} className="form-anchor">
@@ -310,7 +372,13 @@ export default function Home() {
               <CompareCard item={results.original} eyebrow="Your lift" showIssueNames={multi} />
               <span className="compare-arrow" aria-hidden="true">→</span>
               {best ? (
-                <CompareCard item={best} eyebrow="Best swap" showIssueNames={multi} />
+                <CompareCard
+                  item={best}
+                  eyebrow="Best swap"
+                  showIssueNames={multi}
+                  saveState={saveStates[best.exercise.id]}
+                  onSave={() => handleSave(best)}
+                />
               ) : (
                 <div className="compare-card compare-empty">
                   <span className="eyebrow">Best swap</span>
@@ -331,6 +399,8 @@ export default function Home() {
                     rank={i + firstRank}
                     showIssueNames={multi}
                     delay={i}
+                    saveState={saveStates[alt.exercise.id]}
+                    onSave={() => handleSave(alt)}
                   />
                 ))}
               </ol>

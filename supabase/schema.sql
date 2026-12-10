@@ -1,0 +1,62 @@
+-- 4everLift database schema.
+-- Run this once in the Supabase dashboard: SQL Editor -> New query -> paste -> Run.
+-- Row level security makes sure each user can only see and change their own rows.
+
+-- ---------- Profiles: the user's equipment setting ----------
+create table if not exists public.profiles (
+  id uuid primary key references auth.users (id) on delete cascade,
+  gym_preset text not null default 'full'
+    check (gym_preset in ('full', 'home', 'bodyweight', 'custom')),
+  custom_gear text[] not null default '{}',
+  updated_at timestamptz not null default now()
+);
+
+alter table public.profiles enable row level security;
+
+drop policy if exists "Users can read their own profile" on public.profiles;
+create policy "Users can read their own profile"
+  on public.profiles for select to authenticated
+  using ((select auth.uid()) = id);
+
+drop policy if exists "Users can create their own profile" on public.profiles;
+create policy "Users can create their own profile"
+  on public.profiles for insert to authenticated
+  with check ((select auth.uid()) = id);
+
+drop policy if exists "Users can update their own profile" on public.profiles;
+create policy "Users can update their own profile"
+  on public.profiles for update to authenticated
+  using ((select auth.uid()) = id)
+  with check ((select auth.uid()) = id);
+
+-- ---------- Saved swaps ----------
+create table if not exists public.saved_swaps (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  original_id text not null,          -- exercise id from data/exercises.js
+  alternative_id text not null,       -- exercise id from data/exercises.js
+  issue_ids text[] not null check (cardinality(issue_ids) > 0),
+  stress smallint not null check (stress between 0 and 5),
+  rating text not null check (rating in ('green', 'yellow', 'orange', 'red')),
+  created_at timestamptz not null default now(),
+  unique (user_id, original_id, alternative_id, issue_ids)
+);
+
+create index if not exists saved_swaps_user_id_idx on public.saved_swaps (user_id);
+
+alter table public.saved_swaps enable row level security;
+
+drop policy if exists "Users can read their own swaps" on public.saved_swaps;
+create policy "Users can read their own swaps"
+  on public.saved_swaps for select to authenticated
+  using ((select auth.uid()) = user_id);
+
+drop policy if exists "Users can save their own swaps" on public.saved_swaps;
+create policy "Users can save their own swaps"
+  on public.saved_swaps for insert to authenticated
+  with check ((select auth.uid()) = user_id);
+
+drop policy if exists "Users can delete their own swaps" on public.saved_swaps;
+create policy "Users can delete their own swaps"
+  on public.saved_swaps for delete to authenticated
+  using ((select auth.uid()) = user_id);
