@@ -311,8 +311,9 @@ export default function Home() {
   }
 
   const multi = results && results.issues.length > 1;
-  const best = results?.alternatives[0];
   const list = results ? (showAll ? results.withAll : results.alternatives) : [];
+  // The top of the list shown, so nothing below it ever has a better joint rating.
+  const best = list[0];
   const others = best ? list.filter((a) => a.exercise.id !== best.exercise.id) : list;
   const firstRank = best ? 2 : 1;
   const feedbackFor = (alt) => ({
