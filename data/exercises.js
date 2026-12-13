@@ -54,6 +54,7 @@ export const EXERCISES = [
   { id: "goblet-squat", name: "Goblet Squat", equipment: "Dumbbell", requires: ["dumbbells"], category: "Legs – Squat", primary: ["quads", "glutes"], secondary: ["core", "adductors"], stress: { lowerBack: 2, knees: 3, hips: 2, shoulders: 1, elbows: 1, wrists: 1 } },
   { id: "belt-squat", name: "Belt Squat", equipment: "Machine", requires: ["beltSquat"], category: "Legs – Squat", primary: ["quads", "glutes"], secondary: ["adductors"], stress: { lowerBack: 0, knees: 3, hips: 2, shoulders: 0, elbows: 0, wrists: 0 } },
   { id: "leg-press", name: "Leg Press", equipment: "Machine", requires: ["legMachines"], category: "Legs – Squat", primary: ["quads", "glutes"], secondary: ["adductors", "hamstrings"], stress: { lowerBack: 2, knees: 3, hips: 2, shoulders: 0, elbows: 0, wrists: 0 } },
+  { id: "hack-squat", name: "Hack Squat", equipment: "Machine", requires: ["legMachines"], category: "Legs – Squat", primary: ["quads", "glutes"], secondary: ["adductors"], stress: { lowerBack: 1, knees: 4, hips: 2, shoulders: 1, elbows: 0, wrists: 0 } },
   { id: "spanish-squat", name: "Spanish Squat (band)", equipment: "Band", requires: ["bands"], category: "Legs – Squat", primary: ["quads"], secondary: ["glutes"], stress: { lowerBack: 0, knees: 1, hips: 1, shoulders: 0, elbows: 0, wrists: 0 } },
   { id: "leg-extension", name: "Leg Extension", equipment: "Machine", requires: ["legMachines"], category: "Legs – Squat", primary: ["quads"], secondary: [], stress: { lowerBack: 0, knees: 4, hips: 0, shoulders: 0, elbows: 0, wrists: 0 } },
   { id: "bulgarian-split-squat", name: "Bulgarian Split Squat", equipment: "Dumbbell", requires: ["dumbbells", "bench"], category: "Legs – Single-leg", primary: ["quads", "glutes"], secondary: ["adductors", "hamstrings"], stress: { lowerBack: 1, knees: 3, hips: 3, shoulders: 0, elbows: 0, wrists: 1 } },
@@ -69,6 +70,7 @@ export const EXERCISES = [
   { id: "cable-pull-through", name: "Cable Pull-Through", equipment: "Machine", requires: ["cable"], category: "Legs – Hinge", primary: ["glutes", "hamstrings"], secondary: ["core"], stress: { lowerBack: 1, knees: 0, hips: 2, shoulders: 1, elbows: 1, wrists: 1 } },
   { id: "back-extension", name: "45° Back Extension", equipment: "Machine", requires: ["legMachines"], category: "Legs – Hinge", primary: ["lowerBack", "glutes", "hamstrings"], secondary: [], stress: { lowerBack: 3, knees: 0, hips: 2, shoulders: 0, elbows: 0, wrists: 0 } },
   { id: "lying-leg-curl", name: "Lying Leg Curl", equipment: "Machine", requires: ["legMachines"], category: "Legs – Hinge", primary: ["hamstrings"], secondary: [], stress: { lowerBack: 1, knees: 2, hips: 0, shoulders: 0, elbows: 0, wrists: 0 } },
+  { id: "seated-leg-curl", name: "Seated Leg Curl", equipment: "Machine", requires: ["legMachines"], category: "Legs – Hinge", primary: ["hamstrings"], secondary: [], stress: { lowerBack: 0, knees: 2, hips: 1, shoulders: 0, elbows: 0, wrists: 0 } },
 
   // ---------- Push ----------
   { id: "bench-press", name: "Barbell Bench Press", equipment: "Barbell", requires: ["barbell", "bench", "rack"], category: "Push", primary: ["chest", "triceps", "frontDelts"], secondary: [], stress: { lowerBack: 1, knees: 0, hips: 0, shoulders: 4, elbows: 3, wrists: 3 } },
@@ -87,10 +89,14 @@ export const EXERCISES = [
 
   // ---------- Pull ----------
   { id: "pull-up", name: "Pull-Up", equipment: "Bodyweight", requires: ["pullupBar"], category: "Pull", primary: ["lats", "biceps"], secondary: ["upperBack", "forearms", "rearDelts"], stress: { lowerBack: 1, knees: 0, hips: 0, shoulders: 3, elbows: 3, wrists: 2 } },
+  { id: "neutral-grip-pull-up", name: "Neutral-Grip Pull-Up", equipment: "Bodyweight", requires: ["pullupBar"], category: "Pull", primary: ["lats", "biceps"], secondary: ["upperBack", "forearms", "rearDelts"], stress: { lowerBack: 1, knees: 0, hips: 0, shoulders: 2, elbows: 2, wrists: 1 } },
   { id: "lat-pulldown", name: "Lat Pulldown", equipment: "Machine", requires: ["cable"], category: "Pull", primary: ["lats", "biceps"], secondary: ["upperBack", "rearDelts"], stress: { lowerBack: 0, knees: 0, hips: 0, shoulders: 2, elbows: 2, wrists: 1 } },
+  { id: "neutral-grip-lat-pulldown", name: "Neutral-Grip Lat Pulldown", equipment: "Machine", requires: ["cable"], category: "Pull", primary: ["lats", "biceps"], secondary: ["upperBack", "rearDelts"], stress: { lowerBack: 0, knees: 0, hips: 0, shoulders: 1, elbows: 1, wrists: 1 } },
   { id: "barbell-row", name: "Barbell Bent-Over Row", equipment: "Barbell", requires: ["barbell"], category: "Pull", primary: ["upperBack", "lats"], secondary: ["biceps", "rearDelts", "lowerBack", "forearms"], stress: { lowerBack: 4, knees: 1, hips: 2, shoulders: 2, elbows: 2, wrists: 2 } },
   { id: "chest-supported-row", name: "Chest-Supported Dumbbell Row", equipment: "Dumbbell", requires: ["dumbbells", "bench"], category: "Pull", primary: ["upperBack", "lats"], secondary: ["biceps", "rearDelts"], stress: { lowerBack: 0, knees: 0, hips: 0, shoulders: 1, elbows: 1, wrists: 1 } },
   { id: "seated-cable-row", name: "Seated Cable Row", equipment: "Machine", requires: ["cable"], category: "Pull", primary: ["upperBack", "lats"], secondary: ["biceps", "rearDelts"], stress: { lowerBack: 2, knees: 0, hips: 1, shoulders: 1, elbows: 1, wrists: 1 } },
+  { id: "single-arm-cable-row", name: "Single-Arm Cable Row", equipment: "Machine", requires: ["cable"], category: "Pull", primary: ["lats", "upperBack"], secondary: ["biceps", "rearDelts", "core"], stress: { lowerBack: 1, knees: 0, hips: 1, shoulders: 1, elbows: 1, wrists: 1 } },
+  { id: "chest-supported-machine-row", name: "Chest-Supported Machine Row", equipment: "Machine", requires: ["cable"], category: "Pull", primary: ["upperBack", "lats"], secondary: ["biceps", "rearDelts"], stress: { lowerBack: 0, knees: 0, hips: 0, shoulders: 1, elbows: 1, wrists: 1 } },
   { id: "face-pull", name: "Cable Face Pull", equipment: "Machine", requires: ["cable"], category: "Pull", primary: ["rearDelts", "upperBack"], secondary: ["traps"], stress: { lowerBack: 0, knees: 0, hips: 0, shoulders: 1, elbows: 1, wrists: 1 } },
 
   // ---------- Arms ----------
