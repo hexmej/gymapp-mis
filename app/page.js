@@ -332,6 +332,11 @@ export default function Home() {
 
       <main className="container">
         <div ref={formRef} className="form-anchor">
+          {!(formCollapsed && query) && (
+            <p className="search-intro">
+              Pick your planned lift and what&apos;s bothering you. Get joint-friendlier swaps that train the same muscles.
+            </p>
+          )}
           {formCollapsed && query ? (
             <div className="panel summary">
               <p>
