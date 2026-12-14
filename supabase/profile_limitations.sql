@@ -6,7 +6,8 @@ create table if not exists public.user_limitations (
   user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
   issue_id text not null check (issue_id in (
     'lower-back-pain', 'knee-pain', 'hip-pain', 'shoulder-pain',
-    'limited-shoulder-mobility', 'elbow-pain', 'wrist-pain', 'tight-hamstrings'
+    'limited-shoulder-mobility', 'elbow-pain', 'wrist-pain', 'tight-hamstrings',
+    'ankle-pain', 'limited-ankle-mobility'
   )),
   created_at timestamptz not null default now(),
   primary key (user_id, issue_id)

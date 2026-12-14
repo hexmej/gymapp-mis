@@ -14,6 +14,8 @@ const FRONT = [
   { issue: "hip-pain", shape: "circle", cx: 75, cy: 134, r: 9 },
   { issue: "knee-pain", shape: "circle", cx: 47, cy: 194, r: 10 },
   { issue: "knee-pain", shape: "circle", cx: 73, cy: 194, r: 10 },
+  { issue: "ankle-pain", shape: "circle", cx: 47, cy: 243, r: 8 },
+  { issue: "ankle-pain", shape: "circle", cx: 73, cy: 243, r: 8 },
 ];
 const BACK = [
   { issue: "limited-shoulder-mobility", shape: "circle", cx: 45, cy: 66, r: 11 },
@@ -23,6 +25,8 @@ const BACK = [
   { issue: "lower-back-pain", shape: "ellipse", cx: 60, cy: 114, rx: 17, ry: 10 },
   { issue: "tight-hamstrings", shape: "ellipse", cx: 47, cy: 164, rx: 9, ry: 18 },
   { issue: "tight-hamstrings", shape: "ellipse", cx: 73, cy: 164, rx: 9, ry: 18 },
+  { issue: "limited-ankle-mobility", shape: "circle", cx: 47, cy: 243, r: 8 },
+  { issue: "limited-ankle-mobility", shape: "circle", cx: 73, cy: 243, r: 8 },
 ];
 
 function Silhouette() {

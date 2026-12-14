@@ -66,7 +66,8 @@ create table if not exists public.user_limitations (
   user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
   issue_id text not null check (issue_id in (
     'lower-back-pain', 'knee-pain', 'hip-pain', 'shoulder-pain',
-    'limited-shoulder-mobility', 'elbow-pain', 'wrist-pain', 'tight-hamstrings'
+    'limited-shoulder-mobility', 'elbow-pain', 'wrist-pain', 'tight-hamstrings',
+    'ankle-pain', 'limited-ankle-mobility'
   )),
   created_at timestamptz not null default now(),
   primary key (user_id, issue_id)
@@ -96,7 +97,8 @@ create table if not exists public.swap_feedback (
   exercise_id text not null,
   issue_id text not null check (issue_id in (
     'lower-back-pain', 'knee-pain', 'hip-pain', 'shoulder-pain',
-    'limited-shoulder-mobility', 'elbow-pain', 'wrist-pain', 'tight-hamstrings'
+    'limited-shoulder-mobility', 'elbow-pain', 'wrist-pain', 'tight-hamstrings',
+    'ankle-pain', 'limited-ankle-mobility'
   )),
   rating smallint not null check (rating in (-1, 1)), -- 1 = thumbs up, -1 = thumbs down
   created_at timestamptz not null default now(),
@@ -133,7 +135,8 @@ create table if not exists public.pain_checkins (
   user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
   issue_id text not null check (issue_id in (
     'lower-back-pain', 'knee-pain', 'hip-pain', 'shoulder-pain',
-    'limited-shoulder-mobility', 'elbow-pain', 'wrist-pain', 'tight-hamstrings'
+    'limited-shoulder-mobility', 'elbow-pain', 'wrist-pain', 'tight-hamstrings',
+    'ankle-pain', 'limited-ankle-mobility'
   )),
   checkin_date date not null default current_date, -- the user's local date
   score smallint not null check (score between 0 and 10),
