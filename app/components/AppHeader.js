@@ -13,10 +13,13 @@ export default function AppHeader() {
   const pathname = usePathname();
   const { user, ready } = useAuth();
   const navRef = useRef(null);
+  const menuRef = useRef(null);
   const [hasMore, setHasMore] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
-  // On narrow screens the links scroll sideways: keep the current page's link
-  // in view, and fade the edge while there's more to the right.
+  // On narrow screens the page links scroll sideways if they don't fit: keep the
+  // current page's link in view, and fade the edge while there's more to the right.
+  // The account controls sit outside that strip, so they're always on screen.
   useEffect(() => {
     const nav = navRef.current;
     if (!nav) return;
@@ -31,6 +34,26 @@ export default function AppHeader() {
     };
   }, [pathname, user, ready]);
 
+  // Close the account menu on a page change, a click outside it, or Escape.
+  useEffect(() => setMenuOpen(false), [pathname]);
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onPointer = (e) => {
+      if (!menuRef.current?.contains(e.target)) setMenuOpen(false);
+    };
+    const onKey = (e) => {
+      if (e.key !== "Escape") return;
+      setMenuOpen(false);
+      menuRef.current?.querySelector(".account-button")?.focus();
+    };
+    document.addEventListener("pointerdown", onPointer);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onPointer);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [menuOpen]);
+
   async function logOut() {
     // Leave nothing behind for the next person on this browser: their equipment
     // setting, a swap waiting to be saved, or anything still shown on the page.
@@ -41,8 +64,8 @@ export default function AppHeader() {
     window.location.assign("/");
   }
 
-  const link = (href, label) => (
-    <Link href={href} className={`nav-link ${pathname === href ? "is-current" : ""}`} aria-current={pathname === href ? "page" : undefined}>
+  const link = (href, label, extra = "") => (
+    <Link href={href} className={`nav-link ${extra} ${pathname === href ? "is-current" : ""}`} aria-current={pathname === href ? "page" : undefined}>
       {label}
     </Link>
   );
@@ -67,25 +90,65 @@ export default function AppHeader() {
         <ThemeToggle />
       </div>
       <nav className="appnav" aria-label="Main">
-        <div ref={navRef} className={`appnav-inner ${hasMore ? "has-more" : ""}`}>
-          {link("/", "Search")}
-          {link("/saved", "Saved")}
-          {user && link("/checkin", "Check-in")}
-          {user && link("/dashboard", "Dashboard")}
-          {user && link("/profile", "Profile")}
-          <span className="appnav-spacer" />
+        <div className="appnav-inner">
+          <div ref={navRef} className={`appnav-links ${hasMore ? "has-more" : ""}`}>
+            {link("/", "Search")}
+            {link("/saved", "Saved")}
+            {user && link("/checkin", "Check-in")}
+            {user && link("/dashboard", "Dashboard")}
+            {user && link("/profile", "Profile", "wide-only")}
+          </div>
           {ready &&
             (user ? (
-              <>
-                <span className="appnav-user" title={user.email}>
+              <div className="appnav-account">
+                {/* Wide screens: email, Profile (above) and Log out inline. */}
+                <span className="appnav-user wide-only" title={user.email}>
                   {user.email}
                 </span>
-                <button type="button" className="nav-link nav-button" onClick={logOut}>
+                <button type="button" className="nav-link nav-button wide-only" onClick={logOut}>
                   Log out
                 </button>
-              </>
+                {/* Phones: Profile and Log out in a small account menu. */}
+                <div ref={menuRef} className="account-menu narrow-only">
+                  <button
+                    type="button"
+                    className={`nav-link nav-button account-button ${pathname === "/profile" ? "is-current" : ""}`}
+                    aria-label="Account"
+                    title="Account"
+                    aria-expanded={menuOpen}
+                    aria-controls="account-menu"
+                    onClick={() => setMenuOpen((v) => !v)}
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <circle cx="12" cy="8.5" r="3.5" fill="none" stroke="currentColor" strokeWidth="2" />
+                      <path d="M5 20c1.2-3.5 3.8-5 7-5s5.8 1.5 7 5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                    </svg>
+                    <svg className="account-caret" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="m7 10 5 5 5-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </button>
+                  {menuOpen && (
+                    <div id="account-menu" className="account-dropdown">
+                      <p className="account-email" title={user.email}>
+                        {user.email}
+                      </p>
+                      <Link
+                        href="/profile"
+                        className="account-item"
+                        aria-current={pathname === "/profile" ? "page" : undefined}
+                        onClick={() => setMenuOpen(false)}
+                      >
+                        Profile
+                      </Link>
+                      <button type="button" className="account-item" onClick={logOut}>
+                        Log out
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </div>
             ) : (
-              link("/login", "Log in")
+              <div className="appnav-account">{link("/login", "Log in")}</div>
             ))}
         </div>
       </nav>

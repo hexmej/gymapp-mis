@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { EXERCISES, ISSUES, DRILLS, MUSCLES, GEAR, GYM_PRESETS } from "../data/exercises";
-import { getRecommendations } from "../lib/recommend";
+import { getRecommendations, ratingRank } from "../lib/recommend";
 import AppHeader from "./components/AppHeader";
 import StressMeter from "./components/StressMeter";
 import ExercisePicker from "./components/ExercisePicker";
@@ -312,8 +312,10 @@ export default function Home() {
 
   const multi = results && results.issues.length > 1;
   const list = results ? (showAll ? results.withAll : results.alternatives) : [];
-  // The top of the list shown, so nothing below it ever has a better joint rating.
-  const best = list[0];
+  // "Best swap" is the top of the list shown (so nothing below it has a better
+  // joint rating), and only when it's easier on the joints than the original.
+  const best = list[0] && ratingRank(list[0]) < ratingRank(results.original) ? list[0] : null;
+  const alreadyFriendly = results && ratingRank(results.original) === 0;
   const others = best ? list.filter((a) => a.exercise.id !== best.exercise.id) : list;
   const firstRank = best ? 2 : 1;
   const feedbackFor = (alt) => ({
@@ -482,9 +484,21 @@ export default function Home() {
                   feedback={feedbackFor(best)}
                 />
               ) : (
-                <div className="compare-card compare-empty">
-                  <span className="eyebrow">Best swap</span>
-                  <p>No swaps match your equipment yet.</p>
+                <div className="compare-card compare-empty" role="status">
+                  {alreadyFriendly ? (
+                    <>
+                      <span className="eyebrow">No swap needed</span>
+                      <p>
+                        Your lift is already joint-friendly for this.
+                        {others.length > 0 && " Similar options are below if you want variety."}
+                      </p>
+                    </>
+                  ) : (
+                    <>
+                      <span className="eyebrow">No better swap</span>
+                      <p>No joint-friendlier option with your equipment. Try changing your equipment or reducing the load.</p>
+                    </>
+                  )}
                 </div>
               )}
             </div>

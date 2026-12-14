@@ -15,6 +15,7 @@ export const GEAR = [
   { id: "legMachines", label: "Leg machines" },
   { id: "beltSquat", label: "Belt squat" },
   { id: "pullupBar", label: "Pull-up bar" },
+  { id: "dipBars", label: "Dip bars" },
   { id: "bands", label: "Bands" },
   { id: "bodyweight", label: "Bodyweight" },
 ];
@@ -80,7 +81,7 @@ export const EXERCISES = [
   { id: "machine-chest-press", name: "Machine Chest Press", equipment: "Machine", requires: ["cable"], category: "Push", primary: ["chest", "triceps", "frontDelts"], secondary: [], stress: { lowerBack: 0, knees: 0, hips: 0, shoulders: 2, elbows: 2, wrists: 1 } },
   { id: "push-up", name: "Push-Up", equipment: "Bodyweight", requires: ["bodyweight"], category: "Push", primary: ["chest", "triceps", "frontDelts"], secondary: ["core"], stress: { lowerBack: 1, knees: 0, hips: 0, shoulders: 2, elbows: 2, wrists: 4 } },
   { id: "cable-fly", name: "Cable Fly", equipment: "Machine", requires: ["cable"], category: "Push", primary: ["chest"], secondary: ["frontDelts"], stress: { lowerBack: 0, knees: 0, hips: 0, shoulders: 2, elbows: 1, wrists: 1 } },
-  { id: "dips", name: "Parallel Bar Dips", equipment: "Bodyweight", requires: ["bodyweight"], category: "Push", primary: ["chest", "triceps", "frontDelts"], secondary: [], stress: { lowerBack: 0, knees: 0, hips: 0, shoulders: 5, elbows: 4, wrists: 3 } },
+  { id: "dips", name: "Parallel Bar Dips", equipment: "Bodyweight", requires: ["dipBars"], category: "Push", primary: ["chest", "triceps", "frontDelts"], secondary: [], stress: { lowerBack: 0, knees: 0, hips: 0, shoulders: 5, elbows: 4, wrists: 3 } },
   { id: "overhead-press", name: "Barbell Overhead Press", equipment: "Barbell", requires: ["barbell", "rack"], category: "Push", primary: ["frontDelts", "sideDelts", "triceps"], secondary: ["upperBack", "core"], stress: { lowerBack: 4, knees: 0, hips: 1, shoulders: 5, elbows: 3, wrists: 3 } },
   { id: "db-shoulder-press", name: "Seated Dumbbell Shoulder Press", equipment: "Dumbbell", requires: ["dumbbells", "bench"], category: "Push", primary: ["frontDelts", "sideDelts", "triceps"], secondary: [], stress: { lowerBack: 2, knees: 0, hips: 0, shoulders: 4, elbows: 2, wrists: 2 } },
   { id: "landmine-press", name: "Half-Kneeling Landmine Press", equipment: "Barbell", requires: ["barbell"], category: "Push", primary: ["frontDelts", "chest", "triceps"], secondary: ["core", "sideDelts"], stress: { lowerBack: 1, knees: 1, hips: 1, shoulders: 1, elbows: 2, wrists: 2 } },

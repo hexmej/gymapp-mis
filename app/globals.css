@@ -623,11 +623,21 @@ h3 { font-size: 1.05rem; margin: 0; }
   align-items: center;
   gap: 2px;
   min-height: 44px;
-  overflow-x: auto; /* many links on a phone: scroll sideways instead of wrapping */
+}
+/* Page links: scroll sideways if they ever don't fit, instead of wrapping. */
+.appnav-links {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  overflow-x: auto;
   scrollbar-width: none;
 }
-.appnav-inner::-webkit-scrollbar { display: none; }
-.appnav-spacer { flex: 1; }
+.appnav-links::-webkit-scrollbar { display: none; }
+/* Account controls: never scroll away. */
+.appnav-account { flex-shrink: 0; display: flex; align-items: center; gap: 2px; }
+.narrow-only { display: none !important; }
 .nav-link {
   display: inline-flex;
   align-items: center;
@@ -654,6 +664,55 @@ h3 { font-size: 1.05rem; margin: 0; }
   color: rgba(255, 255, 255, 0.75);
   padding: 0 4px;
 }
+
+/* Account menu (phones) */
+.account-menu { position: relative; }
+.account-button { gap: 2px; padding: 0 8px; }
+.account-button svg:first-child { width: 22px; height: 22px; }
+.account-button .account-caret { width: 14px; height: 14px; transition: transform 0.15s; }
+.account-button[aria-expanded="true"] .account-caret { transform: rotate(180deg); }
+.account-dropdown {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 40;
+  min-width: 200px;
+  max-width: calc(100vw - 24px);
+  padding: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow-lift);
+}
+.account-email {
+  margin: 0;
+  padding: 8px 10px 6px;
+  font-size: 0.8rem;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.account-item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.account-item:hover { background: var(--surface-2); }
+.account-item[aria-current="page"] { color: var(--accent-text); }
+.account-item:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 
 /* Save button on alternatives */
 .card-head .save-button { margin-left: auto; }
@@ -1024,12 +1083,14 @@ h3 { font-size: 1.05rem; margin: 0; }
   color: var(--muted);
 }
 
-/* Small screens: the nav has more links, so drop the email (shown on Profile). */
+/* Small screens: Profile and Log out move into the account menu. */
 @media (max-width: 639px) {
-  .appnav-user { display: none; }
-  .nav-link { padding: 0 8px; font-size: 0.86rem; }
+  .wide-only { display: none !important; }
+  .narrow-only { display: block !important; }
+  .appnav-inner { padding: 0 6px; }
+  .nav-link { padding: 0 7px; font-size: 0.86rem; }
   /* Fade at the right edge hints that the links scroll sideways. */
-  .appnav-inner.has-more {
+  .appnav-links.has-more {
     -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent);
     mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent);
   }
